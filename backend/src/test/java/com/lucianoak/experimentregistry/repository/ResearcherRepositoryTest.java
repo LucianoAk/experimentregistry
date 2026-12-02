@@ -1,7 +1,8 @@
 package com.lucianoak.experimentregistry.repository;
 
+import com.lucianoak.experimentregistry.configuration.JpaConfig;
+import com.lucianoak.experimentregistry.model.Researcher;
 import java.util.List;
-
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -16,23 +17,17 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 
-import com.lucianoak.experimentregistry.configuration.JpaConfig;
-import com.lucianoak.experimentregistry.model.Researcher;
-
 @DataJpaTest
 @Testcontainers
 @Import(JpaConfig.class)
 public class ResearcherRepositoryTest {
 
-  @Container
-  @ServiceConnection
+  @Container @ServiceConnection
   private static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:17-alpine");
 
-  @Autowired
-  private ResearcherRepository researcherRepository;
+  @Autowired private ResearcherRepository researcherRepository;
 
-  @Autowired
-  private TestEntityManager entityManager;
+  @Autowired private TestEntityManager entityManager;
 
   @Nested
   class SearchByNameTests {
@@ -41,59 +36,39 @@ public class ResearcherRepositoryTest {
 
     @BeforeEach
     void setUp() {
-      availableResearchers = List.of(
-          Researcher.builder()
-              .name("John Doe")
-              .email("john.doe@example.com")
-              .build(),
-          Researcher.builder()
-              .name("John Smith")
-              .email("john.smith@example.com")
-              .build(),
-          Researcher.builder()
-              .name("John Williams")
-              .email("john.williams@example.com")
-              .build(),
-          Researcher.builder()
-              .name("Mary Johnathan")
-              .email("mary.johnathan@example.com")
-              .build(),
-          Researcher.builder()
-              .name("William Johnson")
-              .email("william.johnson@example.com")
-              .build(),
-          Researcher.builder()
-              .name("Michael Doe")
-              .email("michael.doe@example.com")
-              .build(),
-          Researcher.builder()
-              .name("MICHAEL Smith")
-              .email("michael.smith@example.com")
-              .build(),
-          Researcher.builder()
-              .name("michael Williams")
-              .email("michael.williams@example.com")
-              .build(),
-          Researcher.builder()
-              .name("MiChAeL Johnson")
-              .email("michael.johnson@example.com")
-              .build(),
-          Researcher.builder()
-              .name("Alice Bennett")
-              .email("alice.bennett@example.com")
-              .build(),
-          Researcher.builder()
-              .name("Bob Bennett")
-              .email("bob.bennett@example.com")
-              .build(),
-          Researcher.builder()
-              .name("Charlie Bennett")
-              .email("charlie.bennett@example.com")
-              .build(),
-          Researcher.builder()
-              .name("David Bennett")
-              .email("david.bennett@example.com")
-              .build());
+      availableResearchers =
+          List.of(
+              Researcher.builder().name("John Doe").email("john.doe@example.com").build(),
+              Researcher.builder().name("John Smith").email("john.smith@example.com").build(),
+              Researcher.builder().name("John Williams").email("john.williams@example.com").build(),
+              Researcher.builder()
+                  .name("Mary Johnathan")
+                  .email("mary.johnathan@example.com")
+                  .build(),
+              Researcher.builder()
+                  .name("William Johnson")
+                  .email("william.johnson@example.com")
+                  .build(),
+              Researcher.builder().name("Michael Doe").email("michael.doe@example.com").build(),
+              Researcher.builder().name("MICHAEL Smith").email("michael.smith@example.com").build(),
+              Researcher.builder()
+                  .name("michael Williams")
+                  .email("michael.williams@example.com")
+                  .build(),
+              Researcher.builder()
+                  .name("MiChAeL Johnson")
+                  .email("michael.johnson@example.com")
+                  .build(),
+              Researcher.builder().name("Alice Bennett").email("alice.bennett@example.com").build(),
+              Researcher.builder().name("Bob Bennett").email("bob.bennett@example.com").build(),
+              Researcher.builder()
+                  .name("Charlie Bennett")
+                  .email("charlie.bennett@example.com")
+                  .build(),
+              Researcher.builder()
+                  .name("David Bennett")
+                  .email("david.bennett@example.com")
+                  .build());
     }
 
     @AfterEach
@@ -104,19 +79,18 @@ public class ResearcherRepositoryTest {
 
     private List<Researcher> getResearchersByNames(String... names) {
       return List.of(names).stream()
-          .map(name -> availableResearchers.stream()
-              .filter(r -> r.getName().equals(name))
-              .findFirst()
-              .orElseThrow())
+          .map(name ->
+              availableResearchers.stream()
+                  .filter(r -> r.getName().equals(name))
+                  .findFirst()
+                  .orElseThrow())
           .toList();
     }
 
     @Test
     void givenResearchersWithMatchingNames_whenSearchingByName_thenReturnsResearchers() {
-      List<Researcher> researchers = getResearchersByNames(
-          "John Doe",
-          "John Smith",
-          "John Williams");
+      List<Researcher> researchers =
+          getResearchersByNames("John Doe", "John Smith", "John Williams");
 
       researchers.forEach(entityManager::persist);
       entityManager.flush();
@@ -124,19 +98,13 @@ public class ResearcherRepositoryTest {
       List<Researcher> result = researcherRepository.searchByName("John");
 
       Assertions.assertEquals(
-          researchers.stream()
-              .map(Researcher::getName)
-              .toList(),
-          result.stream()
-              .map(Researcher::getName)
-              .toList());
+          researchers.stream().map(Researcher::getName).toList(),
+          result.stream().map(Researcher::getName).toList());
     }
 
     @Test
     void givenResearchersWithPartialMatches_whenSearchingByName_thenReturnsResearchers() {
-      List<Researcher> researchers = getResearchersByNames(
-          "Mary Johnathan",
-          "William Johnson");
+      List<Researcher> researchers = getResearchersByNames("Mary Johnathan", "William Johnson");
 
       researchers.forEach(entityManager::persist);
       entityManager.flush();
@@ -144,22 +112,15 @@ public class ResearcherRepositoryTest {
       List<Researcher> result = researcherRepository.searchByName("ohn");
 
       Assertions.assertEquals(
-          researchers.stream()
-              .map(Researcher::getName)
-              .toList(),
-          result.stream()
-              .map(Researcher::getName)
-              .toList());
-
+          researchers.stream().map(Researcher::getName).toList(),
+          result.stream().map(Researcher::getName).toList());
     }
 
     @Test
     void givenResearchersWithMixedCaseNames_whenSearchingByName_thenReturnsResearchers() {
-      List<Researcher> researchers = getResearchersByNames(
-          "MICHAEL Smith",
-          "MiChAeL Johnson",
-          "Michael Doe",
-          "michael Williams");
+      List<Researcher> researchers =
+          getResearchersByNames(
+              "MICHAEL Smith", "MiChAeL Johnson", "Michael Doe", "michael Williams");
 
       researchers.forEach(entityManager::persist);
       entityManager.flush();
@@ -167,44 +128,29 @@ public class ResearcherRepositoryTest {
       List<Researcher> result = researcherRepository.searchByName("michael");
 
       Assertions.assertEquals(
-          researchers.stream()
-              .map(Researcher::getName)
-              .toList(),
-          result.stream()
-              .map(Researcher::getName)
-              .toList());
-
+          researchers.stream().map(Researcher::getName).toList(),
+          result.stream().map(Researcher::getName).toList());
     }
 
     @Test
     void givenResearchersWithNoMatchingNames_whenSearchingByName_thenReturnsEmptyList() {
-      List<Researcher> researchers = getResearchersByNames(
-          "John Doe",
-          "John Smith",
-          "John Williams",
-          "Mary Johnathan",
-          "William Johnson");
+      List<Researcher> researchers =
+          getResearchersByNames(
+              "John Doe", "John Smith", "John Williams", "Mary Johnathan", "William Johnson");
 
       researchers.forEach(entityManager::persist);
       entityManager.flush();
 
       List<Researcher> result = researcherRepository.searchByName("Michael");
 
-      Assertions.assertEquals(
-          List.of(),
-          result.stream()
-              .map(Researcher::getName)
-              .toList());
-
+      Assertions.assertEquals(List.of(), result.stream().map(Researcher::getName).toList());
     }
 
     @Test
-    void givenResearchersWithPrefixAndSubstringMatches_whenSearchingByName_thenPrioritizesPrefixMatches() {
-      List<Researcher> researchers = getResearchersByNames(
-          "John Doe",
-          "John Smith",
-          "Mary Johnathan",
-          "William Johnson");
+    void
+        givenResearchersWithPrefixAndSubstringMatches_whenSearchingByName_thenPrioritizesPrefixMatches() {
+      List<Researcher> researchers =
+          getResearchersByNames("John Doe", "John Smith", "Mary Johnathan", "William Johnson");
 
       researchers.forEach(entityManager::persist);
       entityManager.flush();
@@ -212,21 +158,15 @@ public class ResearcherRepositoryTest {
       List<Researcher> result = researcherRepository.searchByName("John");
 
       Assertions.assertEquals(
-          researchers.stream()
-              .map(Researcher::getName)
-              .toList(),
-          result.stream()
-              .map(Researcher::getName)
-              .toList());
+          researchers.stream().map(Researcher::getName).toList(),
+          result.stream().map(Researcher::getName).toList());
     }
 
     @Test
-    void givenMultipleMatchingResearchers_whenSearchingByName_thenReturnsResearchersAlphabetically() {
-      List<Researcher> researchers = getResearchersByNames(
-          "Alice Bennett",
-          "Bob Bennett",
-          "Charlie Bennett",
-          "David Bennett");
+    void
+        givenMultipleMatchingResearchers_whenSearchingByName_thenReturnsResearchersAlphabetically() {
+      List<Researcher> researchers =
+          getResearchersByNames("Alice Bennett", "Bob Bennett", "Charlie Bennett", "David Bennett");
 
       researchers.forEach(entityManager::persist);
       entityManager.flush();
@@ -234,19 +174,13 @@ public class ResearcherRepositoryTest {
       List<Researcher> result = researcherRepository.searchByName("Bennett");
 
       Assertions.assertEquals(
-          researchers.stream()
-              .map(Researcher::getName)
-              .toList(),
-          result.stream()
-              .map(Researcher::getName)
-              .toList());
+          researchers.stream().map(Researcher::getName).toList(),
+          result.stream().map(Researcher::getName).toList());
     }
 
     @Test
     void givenActiveResearchers_whenSearchingByName_thenReturnsResearchers() {
-      List<Researcher> researchers = getResearchersByNames(
-          "John Doe",
-          "John Smith");
+      List<Researcher> researchers = getResearchersByNames("John Doe", "John Smith");
 
       researchers.forEach(entityManager::persist);
       entityManager.flush();
@@ -254,22 +188,15 @@ public class ResearcherRepositoryTest {
       List<Researcher> result = researcherRepository.searchByName("John");
 
       Assertions.assertEquals(
-          researchers.stream()
-              .map(Researcher::getName)
-              .toList(),
-          result.stream()
-              .map(Researcher::getName)
-              .toList());
+          researchers.stream().map(Researcher::getName).toList(),
+          result.stream().map(Researcher::getName).toList());
 
-      Assertions.assertTrue(
-          result.stream().allMatch(Researcher::isActive));
+      Assertions.assertTrue(result.stream().allMatch(Researcher::isActive));
     }
 
     @Test
     void givenInactiveResearchers_whenSearchingByName_thenReturnsEmptyList() {
-      List<Researcher> researchers = getResearchersByNames(
-          "John Doe",
-          "John Smith");
+      List<Researcher> researchers = getResearchersByNames("John Doe", "John Smith");
 
       researchers.forEach(entityManager::persist);
       researchers.forEach(researcher -> researcher.setActive(false));
@@ -279,7 +206,6 @@ public class ResearcherRepositoryTest {
 
       Assertions.assertTrue(result.isEmpty());
     }
-
   }
 
   @Nested
@@ -294,10 +220,7 @@ public class ResearcherRepositoryTest {
     @Test
     void givenExistingEmail_whenCheckingIfEmailExists_thenReturnsTrue() {
       entityManager.persistAndFlush(
-          Researcher.builder()
-              .name("John Doe")
-              .email("john@example.com")
-              .build());
+          Researcher.builder().name("John Doe").email("john@example.com").build());
 
       boolean result = researcherRepository.existsByEmail("john@example.com");
 

@@ -24,6 +24,7 @@ public interface ResearcherRepository extends JpaRepository<Researcher, UUID> {
       """)
   List<Researcher> searchByName(@Param("name") String name);
 
+  // TODO: add tests for this method in 'ResearcherRepositoryTest'
   Optional<Researcher> findByIdAndActiveTrue(UUID id);
 
   boolean existsByEmail(String email);

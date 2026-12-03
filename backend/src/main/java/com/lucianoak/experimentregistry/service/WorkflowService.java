@@ -43,17 +43,17 @@ public class WorkflowService {
     dto.statuses()
         .forEach(s -> workflow.addStatus(ExperimentStatus.builder().name(s.name()).build()));
 
-    workflow = workflowRepository.save(workflow);
+    Workflow savedWorkflow = workflowRepository.save(workflow);
 
     return new CreateWorkflowResponseDTO(
-        workflow.getId(),
-        workflow.getVersion(),
-        workflow.getStatuses().stream()
+        savedWorkflow.getId(),
+        savedWorkflow.getVersion(),
+        savedWorkflow.getStatuses().stream()
             .map(s ->
                 new CreateExperimentStatuesResponseDTO(
                     s.getId(), s.getName(), s.getSequenceOrder(), s.getCreatedAt()))
             .toList(),
-        workflow.getCreatedAt());
+        savedWorkflow.getCreatedAt());
   }
 
   public List<FindAllWorkflowResponseDTO> findAll() {
@@ -176,9 +176,9 @@ public class WorkflowService {
 
     workflow.addStatus(ExperimentStatus.builder().name(dto.name()).build(), position);
 
-    workflow = workflowRepository.save(workflow);
+    Workflow savedWorkflow = workflowRepository.save(workflow);
 
-    return workflow.getStatuses().stream()
+    return savedWorkflow.getStatuses().stream()
         .map(s ->
             new CreateExperimentStatuesResponseDTO(
                 s.getId(), s.getName(), s.getSequenceOrder(), s.getCreatedAt()))
@@ -195,9 +195,9 @@ public class WorkflowService {
 
     workflow.removeStatus(statusId);
 
-    workflow = workflowRepository.save(workflow);
+    Workflow savedWorkflow = workflowRepository.save(workflow);
 
-    return workflow.getStatuses().stream()
+    return savedWorkflow.getStatuses().stream()
         .map(s ->
             new FindExperimentStatusResponseDTO(
                 s.getId(), s.getName(), s.getSequenceOrder(), s.getCreatedAt()))

@@ -209,6 +209,20 @@ public class ResearcherRepositoryTest {
   }
 
   @Nested
+  class FindByIdAndActiveTrueTests {
+    // TODO:
+    // givenValidIdAndActiveResearcher_whenFindingByIdAndActiveTrue_thenReturnsResearcher
+    // givenInactiveResearcher_whenFindingByIdAndActiveTrue_thenReturnsEmpty
+    // givenNonExistentId_whenFindingByIdAndActiveTrue_thenReturnsEmpty
+
+    @AfterEach
+    void tearDown() {
+      researcherRepository.deleteAll();
+      entityManager.clear();
+    }
+  }
+
+  @Nested
   class ExistsByEmailTests {
 
     @AfterEach

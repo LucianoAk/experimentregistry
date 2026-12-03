@@ -212,7 +212,6 @@ public class ResearcherRepositoryTest {
   @Nested
   class FindByIdAndActiveTrueTests {
     // TODO:
-    // givenInactiveResearcher_whenFindingByIdAndActiveTrue_thenReturnsEmpty
     // givenNonExistentId_whenFindingByIdAndActiveTrue_thenReturnsEmpty
 
     @AfterEach

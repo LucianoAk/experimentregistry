@@ -3,6 +3,7 @@ package com.lucianoak.experimentregistry.repository;
 import com.lucianoak.experimentregistry.configuration.JpaConfig;
 import com.lucianoak.experimentregistry.model.Researcher;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -211,7 +212,6 @@ public class ResearcherRepositoryTest {
   @Nested
   class FindByIdAndActiveTrueTests {
     // TODO:
-    // givenValidIdAndActiveResearcher_whenFindingByIdAndActiveTrue_thenReturnsResearcher
     // givenInactiveResearcher_whenFindingByIdAndActiveTrue_thenReturnsEmpty
     // givenNonExistentId_whenFindingByIdAndActiveTrue_thenReturnsEmpty
 
@@ -219,6 +219,18 @@ public class ResearcherRepositoryTest {
     void tearDown() {
       researcherRepository.deleteAll();
       entityManager.clear();
+    }
+
+    @Test
+    void givenValidIdAndActiveResearcher_whenFindingByIdAndActiveTrue_thenReturnsResearcher() {
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
+      researcher.setActive(true);
+      entityManager.persistAndFlush(researcher);
+
+      Optional<Researcher> result = researcherRepository.findByIdAndActiveTrue(researcher.getId());
+
+      Assertions.assertEquals(Optional.of(researcher), result);
     }
   }
 

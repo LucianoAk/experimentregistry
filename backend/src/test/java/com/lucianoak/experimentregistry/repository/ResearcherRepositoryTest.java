@@ -232,6 +232,18 @@ public class ResearcherRepositoryTest {
 
       Assertions.assertEquals(Optional.of(researcher), result);
     }
+
+    @Test
+    void givenInactiveResearcher_whenFindingByIdAndActiveTrue_thenReturnsEmpty() {
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
+      researcher.setActive(false);
+      entityManager.persistAndFlush(researcher);
+
+      Optional<Researcher> result = researcherRepository.findByIdAndActiveTrue(researcher.getId());
+
+      Assertions.assertEquals(Optional.empty(), result);
+    }
   }
 
   @Nested

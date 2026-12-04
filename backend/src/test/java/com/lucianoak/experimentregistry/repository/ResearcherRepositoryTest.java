@@ -4,6 +4,7 @@ import com.lucianoak.experimentregistry.configuration.JpaConfig;
 import com.lucianoak.experimentregistry.model.Researcher;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
@@ -211,8 +212,6 @@ public class ResearcherRepositoryTest {
 
   @Nested
   class FindByIdAndActiveTrueTests {
-    // TODO:
-    // givenNonExistentId_whenFindingByIdAndActiveTrue_thenReturnsEmpty
 
     @AfterEach
     void tearDown() {
@@ -241,6 +240,12 @@ public class ResearcherRepositoryTest {
 
       Optional<Researcher> result = researcherRepository.findByIdAndActiveTrue(researcher.getId());
 
+      Assertions.assertEquals(Optional.empty(), result);
+    }
+
+    @Test
+    void givenNonExistentId_whenFindingByIdAndActiveTrue_thenReturnsEmpty() {
+      Optional<Researcher> result = researcherRepository.findByIdAndActiveTrue(UUID.randomUUID());
       Assertions.assertEquals(Optional.empty(), result);
     }
   }

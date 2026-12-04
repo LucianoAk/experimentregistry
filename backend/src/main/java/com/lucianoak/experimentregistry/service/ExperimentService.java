@@ -30,7 +30,6 @@ import com.lucianoak.experimentregistry.model.Parameter;
 import com.lucianoak.experimentregistry.model.Researcher;
 import com.lucianoak.experimentregistry.model.Workflow;
 import com.lucianoak.experimentregistry.repository.ExperimentRepository;
-import com.lucianoak.experimentregistry.repository.ParameterRepository;
 import com.lucianoak.experimentregistry.repository.ResearcherRepository;
 import com.lucianoak.experimentregistry.repository.WorkflowRepository;
 import jakarta.transaction.Transactional;
@@ -47,7 +46,6 @@ public class ExperimentService {
   private final ExperimentRepository experimentRepository;
   private final ResearcherRepository researcherRepository;
   private final WorkflowRepository workflowRepository;
-  private final ParameterRepository parameterRepository;
 
   @Transactional
   public CreateExperimentResponseDTO create(CreateExperimentRequestDTO dto) {
@@ -362,10 +360,10 @@ public class ExperimentService {
             .orElseThrow(() -> new ExperimentNotFoundException(experimentId));
 
     Parameter parameter =
-        parameterRepository
-            .findById(parameterId)
-            .orElseThrow(
-                () -> new ParameterNotExistsInExperimentException(parameterId, experimentId));
+        experiment.getParameters().stream()
+            .filter(p -> p.getId().equals(parameterId))
+            .findFirst()
+            .orElseThrow(() -> new ParameterNotExistsInExperimentException(parameterId));
 
     experiment.removeParameter(parameter);
   }

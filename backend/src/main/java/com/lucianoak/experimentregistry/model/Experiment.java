@@ -102,9 +102,9 @@ public class Experiment {
   }
 
   public void removeParameter(Parameter parameter) {
-    boolean alreadyExists =
+    boolean exists =
         parameters.stream().anyMatch(existing -> existing.getId().equals(parameter.getId()));
-    if (!alreadyExists) {
+    if (!exists) {
       throw new ParameterNotExistsInExperimentException(parameter.getId(), this.getId());
     }
 

@@ -363,7 +363,8 @@ public class ExperimentService {
         experiment.getParameters().stream()
             .filter(p -> p.getId().equals(parameterId))
             .findFirst()
-            .orElseThrow(() -> new ParameterNotExistsInExperimentException(parameterId));
+            .orElseThrow(
+                () -> new ParameterNotExistsInExperimentException(parameterId, experimentId));
 
     experiment.removeParameter(parameter);
   }

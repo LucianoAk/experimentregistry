@@ -30,9 +30,6 @@ public class ExperimentRepositoryTest {
 
   @Autowired private TestEntityManager entityManager;
 
-  // TODO:
-  // givenNonExistingTitle_whenCheckingIfTitleExists_thenReturnsFalse
-
   @Test
   void givenExistingTitle_whenCheckingIfTitleExists_thenReturnsTrue() {
     Workflow workflow = Workflow.builder().version(0).build();
@@ -58,6 +55,12 @@ public class ExperimentRepositoryTest {
     boolean existsByTitle = experimentRepository.existsByTitle(experiment.getTitle());
 
     Assertions.assertTrue(existsByTitle);
+  }
+
+  @Test
+  void givenNonExistingTitle_whenCheckingIfTitleExists_thenReturnsFalse() {
+    boolean existsByTitle = experimentRepository.existsByTitle("Experiment A");
+    Assertions.assertFalse(existsByTitle);
   }
 
   @AfterEach

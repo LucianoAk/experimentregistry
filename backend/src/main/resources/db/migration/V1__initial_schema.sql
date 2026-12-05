@@ -25,7 +25,7 @@ CREATE TABLE experiment_workflows (
 );
 
 ALTER TABLE experiment_workflows ADD CONSTRAINT pk_experiment_workflows PRIMARY KEY (id);
-ALTER TABLE experiment_workflows ADD CONSTRAINT chk_experiment_workflows_version CHECK (version >= 1);
+ALTER TABLE experiment_workflows ADD CONSTRAINT chk_experiment_workflows_version CHECK (version >= 0);
 
 COMMENT ON TABLE experiment_workflows IS 'The workflow versions for experiments';
 COMMENT ON COLUMN experiment_workflows.id IS 'Primary key, the internal database ID for an experiment workflow';

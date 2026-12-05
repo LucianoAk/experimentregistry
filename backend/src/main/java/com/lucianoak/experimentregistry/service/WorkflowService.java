@@ -36,7 +36,10 @@ public class WorkflowService {
   @Transactional
   public CreateWorkflowResponseDTO create(CreateWorkflowRequestDTO dto) {
     Integer nextVersion =
-        workflowRepository.findTopByOrderByVersionDesc().map(Workflow::getVersion).orElse(0) + 1;
+        workflowRepository
+            .findTopByOrderByVersionDesc()
+            .map(workflow -> workflow.getVersion() + 1)
+            .orElse(0);
 
     Workflow workflow = Workflow.builder().version(nextVersion).build();
 

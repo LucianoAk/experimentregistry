@@ -73,9 +73,9 @@ public class GlobalExceptionHandler {
     return ResponseEntity.status(status).body(new ErrorResponse(status, e.getMessage()));
   }
 
-  @ExceptionHandler(ParameterAlreadyExistsInExperimentException.class)
+  @ExceptionHandler(ParameterNameAlreadyExistsInExperimentException.class)
   public ResponseEntity<ErrorResponse> handleParameterAlreadyExistsInExperiment(
-      ParameterAlreadyExistsInExperimentException e) {
+      ParameterNameAlreadyExistsInExperimentException e) {
     HttpStatus status = HttpStatus.CONFLICT;
     return ResponseEntity.status(status).body(new ErrorResponse(status, e.getMessage()));
   }

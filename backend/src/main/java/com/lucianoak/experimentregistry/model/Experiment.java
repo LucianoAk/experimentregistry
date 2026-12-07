@@ -1,6 +1,6 @@
 package com.lucianoak.experimentregistry.model;
 
-import com.lucianoak.experimentregistry.exception.ParameterAlreadyExistsInExperimentException;
+import com.lucianoak.experimentregistry.exception.ParameterNameAlreadyExistsInExperimentException;
 import com.lucianoak.experimentregistry.exception.ParameterNotExistsInExperimentException;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -95,7 +95,7 @@ public class Experiment {
     boolean alreadyExists =
         parameters.stream().anyMatch(existing -> existing.getName().equals(parameter.getName()));
     if (alreadyExists) {
-      throw new ParameterAlreadyExistsInExperimentException(parameter.getName(), this.getId());
+      throw new ParameterNameAlreadyExistsInExperimentException(parameter.getName(), this.getId());
     }
     parameters.add(parameter);
     parameter.setExperiment(this);

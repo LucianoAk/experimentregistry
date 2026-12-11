@@ -153,9 +153,11 @@ class ResearcherServiceTest {
 
       FindResearcherResponseDTO result = researcherService.findById(id);
 
-      Assertions.assertEquals(researcher.getId(), result.id());
-      Assertions.assertEquals(researcher.getName(), result.name());
-      Assertions.assertEquals(researcher.getEmail(), result.email());
+      Assertions.assertAll(
+          "Found researcher response",
+          () -> Assertions.assertEquals(researcher.getId(), result.id()),
+          () -> Assertions.assertEquals(researcher.getName(), result.name()),
+          () -> Assertions.assertEquals(researcher.getEmail(), result.email()));
 
       Mockito.verify(researcherRepository).findById(id);
     }

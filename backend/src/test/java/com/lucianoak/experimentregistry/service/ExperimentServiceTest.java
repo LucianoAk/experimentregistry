@@ -333,6 +333,8 @@ public class ExperimentServiceTest {
           () -> experimentService.create(dto),
           "Creating a experiment with a existing title should throw"
               + " DuplicateExperimentTitleException");
+
+      Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
     }
 
     @Test
@@ -355,6 +357,8 @@ public class ExperimentServiceTest {
           () -> experimentService.create(dto),
           "Creating a experiment with a unavailable researcher should throw"
               + "ResearcherNotFoundException");
+
+      Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
     }
   }
 }

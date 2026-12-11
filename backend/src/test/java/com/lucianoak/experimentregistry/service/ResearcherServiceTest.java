@@ -1,19 +1,5 @@
 package com.lucianoak.experimentregistry.service;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.UUID;
-
-import org.junit.jupiter.api.Assertions;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
-import org.mockito.InjectMocks;
-import org.mockito.Mock;
-import org.mockito.Mockito;
-import org.mockito.junit.jupiter.MockitoExtension;
-
 import com.lucianoak.experimentregistry.dto.researcher.request.CreateResearcherRequestDTO;
 import com.lucianoak.experimentregistry.dto.researcher.request.UpdateResearcherRequestDTO;
 import com.lucianoak.experimentregistry.dto.researcher.response.CreateResearcherResponseDTO;
@@ -28,30 +14,36 @@ import com.lucianoak.experimentregistry.exception.ResearcherNotFoundException;
 import com.lucianoak.experimentregistry.model.Experiment;
 import com.lucianoak.experimentregistry.model.Researcher;
 import com.lucianoak.experimentregistry.repository.ResearcherRepository;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.Mockito;
+import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 class ResearcherServiceTest {
 
-  @Mock
-  private ResearcherRepository researcherRepository;
+  @Mock private ResearcherRepository researcherRepository;
 
-  @InjectMocks
-  private ResearcherService researcherService;
+  @InjectMocks private ResearcherService researcherService;
 
   @Nested
   class CreateTests {
     @Test
     void givenValidData_whenCreatingResearcher_thenSavesResearcherAndReturnsResponse() {
-      CreateResearcherRequestDTO dto = new CreateResearcherRequestDTO(
-          "John Doe",
-          "john@example.com");
+      CreateResearcherRequestDTO dto =
+          new CreateResearcherRequestDTO("John Doe", "john@example.com");
 
       UUID id = UUID.randomUUID();
 
-      Researcher researcher = Researcher.builder()
-          .name(dto.name())
-          .email(dto.email())
-          .build();
+      Researcher researcher = Researcher.builder().name(dto.name()).email(dto.email()).build();
 
       researcher.setId(id);
 
@@ -75,15 +67,13 @@ class ResearcherServiceTest {
 
     @Test
     void givenExistingEmail_whenCreatingResearcher_thenThrowsEmailAlreadyExistsException() {
-      CreateResearcherRequestDTO dto = new CreateResearcherRequestDTO(
-          "John Doe",
-          "john@example.com");
+      CreateResearcherRequestDTO dto =
+          new CreateResearcherRequestDTO("John Doe", "john@example.com");
 
       Mockito.when(researcherRepository.existsByEmail(dto.email())).thenReturn(true);
 
       Assertions.assertThrows(
-          EmailAlreadyExistsException.class,
-          () -> researcherService.create(dto));
+          EmailAlreadyExistsException.class, () -> researcherService.create(dto));
 
       Mockito.verify(researcherRepository, Mockito.never()).save(Mockito.any(Researcher.class));
     }
@@ -96,22 +86,22 @@ class ResearcherServiceTest {
       UUID id1 = UUID.randomUUID();
       UUID id2 = UUID.randomUUID();
 
-      Researcher researcher1 = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher1 =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher1.setId(id1);
-      Researcher researcher2 = Researcher.builder()
-          .name("Jane Doe")
-          .email("jane@example.com")
-          .build();
+      Researcher researcher2 =
+          Researcher.builder().name("Jane Doe").email("jane@example.com").build();
       researcher2.setId(id2);
 
-      Mockito.when(researcherRepository.searchByName("Doe")).thenReturn(List.of(researcher1, researcher2));
+      Mockito.when(researcherRepository.searchByName("Doe"))
+          .thenReturn(List.of(researcher1, researcher2));
 
-      List<SearchResearcherResponseDTO> expected = List.of(
-          new SearchResearcherResponseDTO(researcher1.getId(), researcher1.getName(), researcher1.getEmail()),
-          new SearchResearcherResponseDTO(researcher2.getId(), researcher2.getName(), researcher2.getEmail()));
+      List<SearchResearcherResponseDTO> expected =
+          List.of(
+              new SearchResearcherResponseDTO(
+                  researcher1.getId(), researcher1.getName(), researcher1.getEmail()),
+              new SearchResearcherResponseDTO(
+                  researcher2.getId(), researcher2.getName(), researcher2.getEmail()));
 
       List<SearchResearcherResponseDTO> result = researcherService.searchByName("Doe");
 
@@ -136,10 +126,8 @@ class ResearcherServiceTest {
     void givenExistingResearcher_whenFindingById_thenReturnResearcherResponse() {
       UUID id = UUID.randomUUID();
 
-      Researcher researcher = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher.setId(id);
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
@@ -160,11 +148,9 @@ class ResearcherServiceTest {
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.empty());
 
       Assertions.assertThrows(
-          ResearcherNotFoundException.class,
-          () -> researcherService.findById(id));
+          ResearcherNotFoundException.class, () -> researcherService.findById(id));
 
       Mockito.verify(researcherRepository).findById(id);
-
     }
   }
 
@@ -173,10 +159,8 @@ class ResearcherServiceTest {
     @Test
     void givenExistingResearcher_whenDeleting_thenResearcherIsDeleted() {
       UUID id = UUID.randomUUID();
-      Researcher researcher = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher.setId(id);
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
@@ -193,24 +177,24 @@ class ResearcherServiceTest {
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.empty());
 
       Assertions.assertThrows(
-          ResearcherNotFoundException.class,
-          () -> researcherService.delete(id));
+          ResearcherNotFoundException.class, () -> researcherService.delete(id));
 
       Mockito.verify(researcherRepository).findById(id);
       Mockito.verify(researcherRepository, Mockito.never()).delete(Mockito.any(Researcher.class));
     }
 
     @Test
-    void givenResearcherWithExperiments_whenDeleting_thenThrowsResearcherCannotBeDeletedException() {
+    void
+        givenResearcherWithExperiments_whenDeleting_thenThrowsResearcherCannotBeDeletedException() {
       UUID id = UUID.randomUUID();
       Researcher researcher = Mockito.mock(Researcher.class);
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
       Mockito.when(researcher.getExperiments()).thenReturn(List.of(Mockito.mock(Experiment.class)));
 
-      ResearcherCannotBeDeletedException exception = Assertions.assertThrows(
-          ResearcherCannotBeDeletedException.class,
-          () -> researcherService.delete(id));
+      ResearcherCannotBeDeletedException exception =
+          Assertions.assertThrows(
+              ResearcherCannotBeDeletedException.class, () -> researcherService.delete(id));
 
       Assertions.assertTrue(exception.getErrors().containsKey("experiments"));
       Assertions.assertEquals(
@@ -251,16 +235,15 @@ class ResearcherServiceTest {
     @Test
     void givenActiveResearcher_whenTogglingActivation_thenReturnsInactiveResearcher() {
       UUID id = UUID.randomUUID();
-      Researcher researcher = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher.setId(id);
       researcher.setActive(true);
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
 
-      ToggleResearcherActivationResponseDTO result = researcherService.toggleResearcherActivation(id);
+      ToggleResearcherActivationResponseDTO result =
+          researcherService.toggleResearcherActivation(id);
 
       Assertions.assertFalse(result.active());
 
@@ -270,16 +253,15 @@ class ResearcherServiceTest {
     @Test
     void givenInactiveResearcher_whenTogglingActivation_thenReturnsActiveResearcher() {
       UUID id = UUID.randomUUID();
-      Researcher researcher = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher.setId(id);
       researcher.setActive(false);
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
 
-      ToggleResearcherActivationResponseDTO result = researcherService.toggleResearcherActivation(id);
+      ToggleResearcherActivationResponseDTO result =
+          researcherService.toggleResearcherActivation(id);
 
       Assertions.assertTrue(result.active());
 
@@ -314,21 +296,17 @@ class ResearcherServiceTest {
           () -> researcherService.update(id, Mockito.any(UpdateResearcherRequestDTO.class)));
 
       Mockito.verify(researcherRepository, Mockito.never()).save(Mockito.any(Researcher.class));
-
     }
 
     @Test
     void givenPresentNameAndEmail_whenUpdatingResearcher_thenReturnsResearcherWithUpdatedFields() {
       UUID id = UUID.randomUUID();
-      Researcher researcher = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher.setId(id);
 
-      UpdateResearcherRequestDTO dto = new UpdateResearcherRequestDTO(
-          "Updated Name",
-          "updated@example.com");
+      UpdateResearcherRequestDTO dto =
+          new UpdateResearcherRequestDTO("Updated Name", "updated@example.com");
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
       Mockito.when(researcherRepository.save(Mockito.any(Researcher.class)))
@@ -348,17 +326,14 @@ class ResearcherServiceTest {
     }
 
     @Test
-    void givenPresentNameAndBlankEmail_whenUpdatingResearcher_thenReturnsResearcherWithUpdatedNameOnly() {
+    void
+        givenPresentNameAndBlankEmail_whenUpdatingResearcher_thenReturnsResearcherWithUpdatedNameOnly() {
       UUID id = UUID.randomUUID();
-      Researcher researcher = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher.setId(id);
 
-      UpdateResearcherRequestDTO dto = new UpdateResearcherRequestDTO(
-          "Updated Name",
-          "");
+      UpdateResearcherRequestDTO dto = new UpdateResearcherRequestDTO("Updated Name", "");
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
       Mockito.when(researcherRepository.save(Mockito.any(Researcher.class)))
@@ -378,17 +353,14 @@ class ResearcherServiceTest {
     }
 
     @Test
-    void givenBlankNameAndPresentEmail_whenUpdatingResearcher_thenReturnsResearcherWithUpdatedEmailOnly() {
+    void
+        givenBlankNameAndPresentEmail_whenUpdatingResearcher_thenReturnsResearcherWithUpdatedEmailOnly() {
       UUID id = UUID.randomUUID();
-      Researcher researcher = Researcher.builder()
-          .name("John Doe")
-          .email("john@example.com")
-          .build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
       researcher.setId(id);
 
-      UpdateResearcherRequestDTO dto = new UpdateResearcherRequestDTO(
-          "",
-          "updated@example.com");
+      UpdateResearcherRequestDTO dto = new UpdateResearcherRequestDTO("", "updated@example.com");
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.of(researcher));
       Mockito.when(researcherRepository.save(Mockito.any(Researcher.class)))

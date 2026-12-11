@@ -6,6 +6,7 @@ import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterReq
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
 import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
 import com.lucianoak.experimentregistry.exception.ResearcherNotFoundException;
+import com.lucianoak.experimentregistry.exception.WorkflowNotFoundException;
 import com.lucianoak.experimentregistry.model.Experiment;
 import com.lucianoak.experimentregistry.model.ExperimentStatus;
 import com.lucianoak.experimentregistry.model.Parameter;
@@ -42,7 +43,6 @@ public class ExperimentServiceTest {
   @Nested
   class CreateTests {
     // TODO:
-    // givenUnavailableWorkflow_whenCreatingExperiment_thenThrowsWorkflowNotFoundException
     // givenWorkflowWithNoStatus_whenCreatingExperiment_thenThrowsNoStatusAssociatedWithWorkflowException
     // givenDuplicateStatusesName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException
 
@@ -349,6 +349,7 @@ public class ExperimentServiceTest {
                   new CreateParameterRequestDTO(
                       "Parameter 1", BigDecimal.valueOf(10), "m", "Parameter description")));
 
+      Mockito.when(experimentRepository.existsByTitle(dto.title())).thenReturn(false);
       Mockito.when(researcherRepository.findByIdAndActiveTrue(dto.researcherId()))
           .thenReturn(Optional.empty());
 
@@ -356,7 +357,39 @@ public class ExperimentServiceTest {
           ResearcherNotFoundException.class,
           () -> experimentService.create(dto),
           "Creating a experiment with a unavailable researcher should throw"
-              + "ResearcherNotFoundException");
+              + " ResearcherNotFoundException");
+
+      Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
+    }
+
+    @Test
+    void givenUnavailableWorkflow_whenCreatingExperiment_thenThrowsWorkflowNotFoundException() {
+      UUID researcherId = UUID.randomUUID();
+
+      CreateExperimentRequestDTO dto =
+          new CreateExperimentRequestDTO(
+              "Experiment 1",
+              LocalDate.now(),
+              UUID.randomUUID(),
+              researcherId,
+              List.of(
+                  new CreateParameterRequestDTO(
+                      "Parameter 1", BigDecimal.valueOf(10), "m", "Parameter description")));
+
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
+
+      Mockito.when(experimentRepository.existsByTitle(dto.title())).thenReturn(false);
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(researcherId))
+          .thenReturn(Optional.of(researcher));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(dto.workflowId()))
+          .thenReturn(Optional.empty());
+
+      Assertions.assertThrows(
+          WorkflowNotFoundException.class,
+          () -> experimentService.create(dto),
+          "Creating an experiment with an unavailable workflow should throw "
+              + "WorkflowNotFoundException");
 
       Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
     }

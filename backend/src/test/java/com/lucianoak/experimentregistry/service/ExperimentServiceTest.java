@@ -1,26 +1,316 @@
 package com.lucianoak.experimentregistry.service;
 
+import com.lucianoak.experimentregistry.dto.experiment.request.CreateExperimentRequestDTO;
+import com.lucianoak.experimentregistry.dto.experiment.response.CreateExperimentResponseDTO;
+import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterRequestDTO;
+import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
+import com.lucianoak.experimentregistry.model.Experiment;
+import com.lucianoak.experimentregistry.model.ExperimentStatus;
+import com.lucianoak.experimentregistry.model.Parameter;
+import com.lucianoak.experimentregistry.model.Researcher;
+import com.lucianoak.experimentregistry.model.Workflow;
 import com.lucianoak.experimentregistry.repository.ExperimentRepository;
+import com.lucianoak.experimentregistry.repository.ResearcherRepository;
+import com.lucianoak.experimentregistry.repository.WorkflowRepository;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 @ExtendWith(MockitoExtension.class)
 public class ExperimentServiceTest {
 
   @Mock private ExperimentRepository experimentRepository;
+  @Mock private ResearcherRepository researcherRepository;
+  @Mock private WorkflowRepository workflowRepository;
 
   @InjectMocks private ExperimentService experimentService;
 
   @Nested
   class CreateTests {
     // TODO:
-    // givenValidData_whenCreatingExperiment_thenReturnsCreatedExperimentResponseDTO
     // givenExistingTitle_whenCreatingExperiment_thenReturnsConflict
     // givenNonExistingResearcher_whenCreatingExperiment_thenReturnsNotFound
     // givenNonExistingWorkflow_whenCreatingExperiment_thenReturnsNotFound
     // givenDuplicateStatusesName_whenCreatingExperiment_thenReturnsConflict
+
+    @Test
+    void givenValidData_whenCreatingExperiment_thenReturnsCreatedExperimentResponseDTO() {
+      UUID workflowId = UUID.randomUUID();
+      UUID statusId = UUID.randomUUID();
+      UUID researcherId = UUID.randomUUID();
+      UUID experimentId = UUID.randomUUID();
+      UUID parameterId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow workflow = Workflow.builder().version(0).build();
+      workflow.setId(workflowId);
+      workflow.setCreatedAt(createdAt);
+
+      ExperimentStatus status = ExperimentStatus.builder().name("Draft").build();
+      status.setId(statusId);
+      status.setCreatedAt(createdAt);
+
+      workflow.addStatus(status);
+
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
+      researcher.setId(researcherId);
+      researcher.setCreatedAt(createdAt);
+
+      Experiment experiment =
+          Experiment.builder()
+              .title("Experiment 1")
+              .startDate(LocalDate.now())
+              .workflow(workflow)
+              .status(status)
+              .researcher(researcher)
+              .build();
+      experiment.setId(experimentId);
+      experiment.setCreatedAt(createdAt);
+
+      Parameter parameter =
+          Parameter.builder()
+              .name("Parameter 1")
+              .measurement(BigDecimal.valueOf(10))
+              .unit("m")
+              .description("Parameter 1 description")
+              .build();
+      parameter.setId(parameterId);
+      parameter.setCreatedAt(createdAt);
+
+      experiment.addParameter(parameter);
+
+      Mockito.when(experimentRepository.existsByTitle(experiment.getTitle())).thenReturn(false);
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(researcherId))
+          .thenReturn(Optional.of(researcher));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(workflowId))
+          .thenReturn(Optional.of(workflow));
+      Mockito.when(experimentRepository.save(Mockito.any(Experiment.class))).thenReturn(experiment);
+
+      CreateExperimentResponseDTO result =
+          experimentService.create(
+              new CreateExperimentRequestDTO(
+                  experiment.getTitle(),
+                  experiment.getStartDate(),
+                  workflowId,
+                  researcherId,
+                  List.of(
+                      new CreateParameterRequestDTO(
+                          parameter.getName(),
+                          parameter.getMeasurement(),
+                          parameter.getUnit(),
+                          parameter.getDescription()))));
+
+      Assertions.assertAll(
+          "Created experiment response",
+          () ->
+              Assertions.assertAll(
+                  "Experiment information",
+                  () ->
+                      Assertions.assertEquals(
+                          experimentId, result.id(), "Experiment Id should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          experiment.getTitle(), result.title(), "Experiment title should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          experiment.getStartDate(),
+                          result.startDate(),
+                          "Experiment start date should match"),
+                  () ->
+                      Assertions.assertNull(
+                          result.finishDate(), "Experiment finish date should be null"),
+                  () -> Assertions.assertNull(result.result(), "Experiment result should be null"),
+                  () ->
+                      Assertions.assertNotNull(
+                          result.createdAt(), "Experiment creation date should not be null")),
+          () ->
+              Assertions.assertAll(
+                  "Workflow information",
+                  () -> Assertions.assertNotNull(result.workflow(), "Workflow should not be null"),
+                  () ->
+                      Assertions.assertEquals(
+                          workflowId, result.workflow().id(), "Workflow Id should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          workflow.getVersion(),
+                          result.workflow().version(),
+                          "Workflow version should match"),
+                  () ->
+                      Assertions.assertNotNull(
+                          result.workflow().createdAt(),
+                          "Workflow creation date should not be null")),
+          () ->
+              Assertions.assertAll(
+                  "Status information",
+                  () ->
+                      Assertions.assertNotNull(
+                          result.status(), "Experiment status should not be null"),
+                  () ->
+                      Assertions.assertEquals(
+                          statusId, result.status().id(), "Experiment status Id should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          status.getName(),
+                          result.status().name(),
+                          "Experiment status name should match"),
+                  () ->
+                      Assertions.assertNotNull(
+                          result.status().createdAt(),
+                          "Experiment status creation date should not be null")),
+          () ->
+              Assertions.assertAll(
+                  "Researcher information",
+                  () ->
+                      Assertions.assertNotNull(
+                          result.researcher(), "Researcher should not be null"),
+                  () ->
+                      Assertions.assertEquals(
+                          researcherId, result.researcher().id(), "Researcher Id should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          researcher.getName(),
+                          result.researcher().name(),
+                          "Researcher name should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          researcher.getEmail(),
+                          result.researcher().email(),
+                          "Researcher email should match"),
+                  () ->
+                      Assertions.assertNotNull(
+                          result.researcher().createdAt(),
+                          "Researcher creation date should not be null")),
+          () ->
+              Assertions.assertAll(
+                  "Parameter information",
+                  () ->
+                      Assertions.assertEquals(
+                          1,
+                          result.parameters().size(),
+                          "Experiment should contain exactly one parameter"),
+                  () -> {
+                    if (!result.parameters().isEmpty()) {
+                      CreateParameterResponseDTO resultParameter = result.parameters().get(0);
+
+                      Assertions.assertAll(
+                          "Parameter details",
+                          () ->
+                              Assertions.assertEquals(
+                                  parameterId, resultParameter.id(), "Parameter Id should match"),
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getName(),
+                                  resultParameter.name(),
+                                  "Parameter name should match"),
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getMeasurement(),
+                                  resultParameter.measurement(),
+                                  "Parameter measurement should match"),
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getUnit(),
+                                  resultParameter.unit(),
+                                  "Parameter unit should match"),
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getDescription(),
+                                  resultParameter.description(),
+                                  "Parameter description should match"),
+                          () ->
+                              Assertions.assertNotNull(
+                                  resultParameter.createdAt(),
+                                  "Parameter creation date should not be null"));
+                    }
+                  }));
+
+      ArgumentCaptor<Experiment> captor = ArgumentCaptor.forClass(Experiment.class);
+      Mockito.verify(experimentRepository).save(captor.capture());
+      Experiment capturedExperiment = captor.getValue();
+
+      Assertions.assertAll(
+          "Saved experiment verification",
+          () ->
+              Assertions.assertAll(
+                  "Saved experiment information",
+                  () ->
+                      Assertions.assertEquals(
+                          experiment.getTitle(),
+                          capturedExperiment.getTitle(),
+                          "Saved experiment title should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          experiment.getStartDate(),
+                          capturedExperiment.getStartDate(),
+                          "Saved experiment start date should match")),
+          () ->
+              Assertions.assertAll(
+                  "Saved experiment relationships",
+                  () ->
+                      Assertions.assertEquals(
+                          workflowId,
+                          capturedExperiment.getWorkflow().getId(),
+                          "Saved experiment workflow Id should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          statusId,
+                          capturedExperiment.getStatus().getId(),
+                          "Saved experiment status Id should match"),
+                  () ->
+                      Assertions.assertEquals(
+                          researcherId,
+                          capturedExperiment.getResearcher().getId(),
+                          "Saved experiment researcher Id should match")),
+          () ->
+              Assertions.assertAll(
+                  "Saved experiment parameters",
+                  () ->
+                      Assertions.assertEquals(
+                          1,
+                          capturedExperiment.getParameters().size(),
+                          "Saved experiment should contain exactly one parameter"),
+                  () -> {
+                    if (!capturedExperiment.getParameters().isEmpty()) {
+                      Parameter capturedParameter = capturedExperiment.getParameters().get(0);
+
+                      Assertions.assertAll(
+                          "Saved parameter details",
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getName(),
+                                  capturedParameter.getName(),
+                                  "Saved parameter name should match"),
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getMeasurement(),
+                                  capturedParameter.getMeasurement(),
+                                  "Saved parameter measurement should match"),
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getUnit(),
+                                  capturedParameter.getUnit(),
+                                  "Saved parameter unit should match"),
+                          () ->
+                              Assertions.assertEquals(
+                                  parameter.getDescription(),
+                                  capturedParameter.getDescription(),
+                                  "Saved parameter description should match"));
+                    }
+                  }));
+    }
   }
 }

@@ -292,7 +292,8 @@ class ResearcherServiceTest {
       ToggleResearcherActivationResponseDTO result =
           researcherService.toggleResearcherActivation(id);
 
-      Assertions.assertFalse(result.active());
+      Assertions.assertFalse(
+          result.active(), "Toggling an active researcher should return an inactive researcher");
 
       Mockito.verify(researcherRepository).save(researcher);
     }
@@ -310,7 +311,8 @@ class ResearcherServiceTest {
       ToggleResearcherActivationResponseDTO result =
           researcherService.toggleResearcherActivation(id);
 
-      Assertions.assertTrue(result.active());
+      Assertions.assertTrue(
+          result.active(), "Toggling an inactive researcher should return an active researcher");
 
       Mockito.verify(researcherRepository).save(researcher);
     }
@@ -323,7 +325,9 @@ class ResearcherServiceTest {
 
       Assertions.assertThrows(
           ResearcherNotFoundException.class,
-          () -> researcherService.toggleResearcherActivation(id));
+          () -> researcherService.toggleResearcherActivation(id),
+          "Toggling activation for a non-existing researcher should throw"
+              + " ResearcherNotFoundException");
 
       Mockito.verify(researcherRepository).findById(id);
       Mockito.verify(researcherRepository, Mockito.never()).save(Mockito.any(Researcher.class));

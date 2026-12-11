@@ -119,7 +119,10 @@ class ResearcherServiceTest {
 
       List<SearchResearcherResponseDTO> result = researcherService.searchByName("Doe");
 
-      Assertions.assertEquals(expected, result);
+      Assertions.assertEquals(
+          expected,
+          result,
+          "Search by name should return all researchers matching the search term");
     }
 
     @Test
@@ -128,7 +131,9 @@ class ResearcherServiceTest {
 
       List<SearchResearcherResponseDTO> result = researcherService.searchByName("Unknown");
 
-      Assertions.assertTrue(result.isEmpty());
+      Assertions.assertTrue(
+          result.isEmpty(),
+          "Search by name should return an empty list when no researchers match the search term");
 
       Mockito.verify(researcherRepository).searchByName("Unknown");
     }

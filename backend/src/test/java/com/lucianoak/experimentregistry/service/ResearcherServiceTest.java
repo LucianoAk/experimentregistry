@@ -339,12 +339,15 @@ class ResearcherServiceTest {
     @Test
     void givenNonExistingResearcher_whenUpdatingResearcher_thenThrowsResearcherNotFoundException() {
       UUID id = UUID.randomUUID();
+      UpdateResearcherRequestDTO dto =
+          new UpdateResearcherRequestDTO("Updated Name", "updated@example.com");
 
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.empty());
 
       Assertions.assertThrows(
           ResearcherNotFoundException.class,
-          () -> researcherService.update(id, Mockito.any(UpdateResearcherRequestDTO.class)));
+          () -> researcherService.update(id, dto),
+          "Updating a non-existing researcher should throw ResearcherNotFoundException");
 
       Mockito.verify(researcherRepository, Mockito.never()).save(Mockito.any(Researcher.class));
     }
@@ -365,15 +368,31 @@ class ResearcherServiceTest {
 
       UpdateResearcherResponseDTO result = researcherService.update(id, dto);
 
-      Assertions.assertEquals(dto.name(), result.name());
-      Assertions.assertEquals(dto.email(), result.email());
+      Assertions.assertAll(
+          "Updated researcher response",
+          () ->
+              Assertions.assertEquals(
+                  dto.name(), result.name(), "Researcher name should be updated"),
+          () ->
+              Assertions.assertEquals(
+                  dto.email(), result.email(), "Researcher email should be updated"));
 
       ArgumentCaptor<Researcher> captor = ArgumentCaptor.forClass(Researcher.class);
       Mockito.verify(researcherRepository).save(captor.capture());
       Researcher capturedResearcher = captor.getValue();
 
-      Assertions.assertEquals(dto.name(), capturedResearcher.getName());
-      Assertions.assertEquals(dto.email(), capturedResearcher.getEmail());
+      Assertions.assertAll(
+          "Saved researcher verification",
+          () ->
+              Assertions.assertEquals(
+                  dto.name(),
+                  capturedResearcher.getName(),
+                  "Saved researcher name should be updated"),
+          () ->
+              Assertions.assertEquals(
+                  dto.email(),
+                  capturedResearcher.getEmail(),
+                  "Saved researcher email should be updated"));
     }
 
     @Test
@@ -392,15 +411,33 @@ class ResearcherServiceTest {
 
       UpdateResearcherResponseDTO result = researcherService.update(id, dto);
 
-      Assertions.assertEquals(dto.name(), result.name());
-      Assertions.assertEquals(researcher.getEmail(), result.email());
+      Assertions.assertAll(
+          "Updated researcher response",
+          () ->
+              Assertions.assertEquals(
+                  dto.name(), result.name(), "Researcher name should be updated"),
+          () ->
+              Assertions.assertEquals(
+                  researcher.getEmail(),
+                  result.email(),
+                  "Researcher email should remain unchanged when the provided email is blank"));
 
       ArgumentCaptor<Researcher> captor = ArgumentCaptor.forClass(Researcher.class);
       Mockito.verify(researcherRepository).save(captor.capture());
       Researcher capturedResearcher = captor.getValue();
 
-      Assertions.assertEquals(dto.name(), capturedResearcher.getName());
-      Assertions.assertEquals(researcher.getEmail(), capturedResearcher.getEmail());
+      Assertions.assertAll(
+          "Saved researcher verification",
+          () ->
+              Assertions.assertEquals(
+                  dto.name(),
+                  capturedResearcher.getName(),
+                  "Saved researcher name should be updated"),
+          () ->
+              Assertions.assertEquals(
+                  researcher.getEmail(),
+                  capturedResearcher.getEmail(),
+                  "Saved researcher email should remain unchanged"));
     }
 
     @Test
@@ -419,15 +456,33 @@ class ResearcherServiceTest {
 
       UpdateResearcherResponseDTO result = researcherService.update(id, dto);
 
-      Assertions.assertEquals(researcher.getName(), result.name());
-      Assertions.assertEquals(dto.email(), result.email());
+      Assertions.assertAll(
+          "Updated researcher response",
+          () ->
+              Assertions.assertEquals(
+                  researcher.getName(),
+                  result.name(),
+                  "Researcher name should remain unchanged when the provided name is blank"),
+          () ->
+              Assertions.assertEquals(
+                  dto.email(), result.email(), "Researcher email should be updated"));
 
       ArgumentCaptor<Researcher> captor = ArgumentCaptor.forClass(Researcher.class);
       Mockito.verify(researcherRepository).save(captor.capture());
       Researcher capturedResearcher = captor.getValue();
 
-      Assertions.assertEquals(researcher.getName(), capturedResearcher.getName());
-      Assertions.assertEquals(dto.email(), capturedResearcher.getEmail());
+      Assertions.assertAll(
+          "Saved researcher verification",
+          () ->
+              Assertions.assertEquals(
+                  researcher.getName(),
+                  capturedResearcher.getName(),
+                  "Saved researcher name should remain unchanged"),
+          () ->
+              Assertions.assertEquals(
+                  dto.email(),
+                  capturedResearcher.getEmail(),
+                  "Saved researcher email should be updated"));
     }
   }
 }

@@ -40,10 +40,10 @@ public class ExperimentServiceTest {
   @Nested
   class CreateTests {
     // TODO:
-    // givenExistingTitle_whenCreatingExperiment_thenReturnsConflict
-    // givenNonExistingResearcher_whenCreatingExperiment_thenReturnsNotFound
-    // givenNonExistingWorkflow_whenCreatingExperiment_thenReturnsNotFound
-    // givenDuplicateStatusesName_whenCreatingExperiment_thenReturnsConflict
+    // givenExistingTitle_whenCreatingExperiment_thenThrowsDuplicateExperimentTitleException
+    // givenNonExistingResearcher_whenCreatingExperiment_thenThrowsResearcherNotFoundException
+    // givenNonExistingWorkflow_whenCreatingExperiment_thenWorkflowNotFoundException
+    // givenDuplicateStatusesName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException
 
     @Test
     void givenValidData_whenCreatingExperiment_thenReturnsCreatedExperimentResponseDTO() {

@@ -259,7 +259,8 @@ class ResearcherServiceTest {
 
       EmailAvailabilityResponseDTO result = researcherService.checkEmailAvailability(email);
 
-      Assertions.assertTrue(result.available());
+      Assertions.assertTrue(
+          result.available(), "Checking email availability with existing email shoulg return true");
     }
 
     @Test
@@ -270,7 +271,9 @@ class ResearcherServiceTest {
 
       EmailAvailabilityResponseDTO result = researcherService.checkEmailAvailability(email);
 
-      Assertions.assertFalse(result.available());
+      Assertions.assertFalse(
+          result.available(),
+          "Checking email availability with non existing email shoulg return false");
     }
   }
 

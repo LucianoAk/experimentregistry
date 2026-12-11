@@ -52,17 +52,29 @@ class ResearcherServiceTest {
 
       CreateResearcherResponseDTO result = researcherService.create(dto);
 
-      Assertions.assertEquals(id, result.id());
-      Assertions.assertEquals(dto.name(), result.name());
-      Assertions.assertEquals(dto.email(), result.email());
+      Assertions.assertAll(
+          "Created researcher response",
+          () -> Assertions.assertEquals(id, result.id(), "Researcher Id should match"),
+          () -> Assertions.assertEquals(dto.name(), result.name(), "Researcher name should match"),
+          () ->
+              Assertions.assertEquals(
+                  dto.email(), result.email(), "Researcher email should match"));
 
       ArgumentCaptor<Researcher> captor = ArgumentCaptor.forClass(Researcher.class);
       Mockito.verify(researcherRepository).save(captor.capture());
 
       Researcher capturedResearcher = captor.getValue();
 
-      Assertions.assertEquals(dto.name(), capturedResearcher.getName());
-      Assertions.assertEquals(dto.email(), capturedResearcher.getEmail());
+      Assertions.assertAll(
+          "Captured saved researcher",
+          () ->
+              Assertions.assertEquals(
+                  dto.name(), capturedResearcher.getName(), "Saved researcher name should match"),
+          () ->
+              Assertions.assertEquals(
+                  dto.email(),
+                  capturedResearcher.getEmail(),
+                  "Saved researcher email should match"));
     }
 
     @Test
@@ -73,7 +85,9 @@ class ResearcherServiceTest {
       Mockito.when(researcherRepository.existsByEmail(dto.email())).thenReturn(true);
 
       Assertions.assertThrows(
-          EmailAlreadyExistsException.class, () -> researcherService.create(dto));
+          EmailAlreadyExistsException.class,
+          () -> researcherService.create(dto),
+          "Creating a researcher with an existing email should throw EmailAlreadyExistsException");
 
       Mockito.verify(researcherRepository, Mockito.never()).save(Mockito.any(Researcher.class));
     }

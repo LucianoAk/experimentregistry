@@ -43,6 +43,7 @@ public class ExperimentServiceTest {
     // givenExistingTitle_whenCreatingExperiment_thenThrowsDuplicateExperimentTitleException
     // givenNonExistingResearcher_whenCreatingExperiment_thenThrowsResearcherNotFoundException
     // givenNonExistingWorkflow_whenCreatingExperiment_thenThrowsWorkflowNotFoundException
+    // givenWorkflowWithNoStatus_whenCreatingExperiment_thenThrowsNoStatusAssociatedWithWorkflowException
     // givenDuplicateStatusesName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException
 
     @Test

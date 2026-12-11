@@ -41,8 +41,8 @@ public class ExperimentServiceTest {
   @Nested
   class CreateTests {
     // TODO:
-    // givenNonExistingResearcher_whenCreatingExperiment_thenThrowsResearcherNotFoundException
-    // givenNonExistingWorkflow_whenCreatingExperiment_thenThrowsWorkflowNotFoundException
+    // givenUnavailableResearcher_whenCreatingExperiment_thenThrowsResearcherNotFoundException
+    // givenUnavailableWorkflow_whenCreatingExperiment_thenThrowsWorkflowNotFoundException
     // givenWorkflowWithNoStatus_whenCreatingExperiment_thenThrowsNoStatusAssociatedWithWorkflowException
     // givenDuplicateStatusesName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException
 

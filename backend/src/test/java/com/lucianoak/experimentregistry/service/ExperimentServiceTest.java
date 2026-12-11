@@ -4,6 +4,7 @@ import com.lucianoak.experimentregistry.dto.experiment.request.CreateExperimentR
 import com.lucianoak.experimentregistry.dto.experiment.response.CreateExperimentResponseDTO;
 import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterRequestDTO;
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
+import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
 import com.lucianoak.experimentregistry.model.Experiment;
 import com.lucianoak.experimentregistry.model.ExperimentStatus;
 import com.lucianoak.experimentregistry.model.Parameter;
@@ -40,7 +41,6 @@ public class ExperimentServiceTest {
   @Nested
   class CreateTests {
     // TODO:
-    // givenExistingTitle_whenCreatingExperiment_thenThrowsDuplicateExperimentTitleException
     // givenNonExistingResearcher_whenCreatingExperiment_thenThrowsResearcherNotFoundException
     // givenNonExistingWorkflow_whenCreatingExperiment_thenThrowsWorkflowNotFoundException
     // givenWorkflowWithNoStatus_whenCreatingExperiment_thenThrowsNoStatusAssociatedWithWorkflowException
@@ -312,6 +312,27 @@ public class ExperimentServiceTest {
                                   "Saved parameter description should match"));
                     }
                   }));
+    }
+
+    @Test
+    void givenExistingTitle_whenCreatingExperiment_thenThrowsDuplicateExperimentTitleException() {
+      CreateExperimentRequestDTO dto =
+          new CreateExperimentRequestDTO(
+              "Experiment 1",
+              LocalDate.now(),
+              UUID.randomUUID(),
+              UUID.randomUUID(),
+              List.of(
+                  new CreateParameterRequestDTO(
+                      "Parameter 1", BigDecimal.valueOf(10), "m", "Parameter description")));
+
+      Mockito.when(experimentRepository.existsByTitle(dto.title())).thenReturn(true);
+
+      Assertions.assertThrows(
+          DuplicateExperimentTitleException.class,
+          () -> experimentService.create(dto),
+          "Creating a experiment with a existing title should throw"
+              + " DuplicateExperimentTitleException");
     }
   }
 }

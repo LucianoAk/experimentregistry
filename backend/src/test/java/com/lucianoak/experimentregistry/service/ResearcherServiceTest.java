@@ -208,7 +208,9 @@ class ResearcherServiceTest {
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.empty());
 
       Assertions.assertThrows(
-          ResearcherNotFoundException.class, () -> researcherService.delete(id));
+          ResearcherNotFoundException.class,
+          () -> researcherService.delete(id),
+          "Deleting a researcher with a non-existing Id should throw ResearcherNotFoundException");
 
       Mockito.verify(researcherRepository).findById(id);
       Mockito.verify(researcherRepository, Mockito.never()).delete(Mockito.any(Researcher.class));
@@ -225,12 +227,23 @@ class ResearcherServiceTest {
 
       ResearcherCannotBeDeletedException exception =
           Assertions.assertThrows(
-              ResearcherCannotBeDeletedException.class, () -> researcherService.delete(id));
+              ResearcherCannotBeDeletedException.class,
+              () -> researcherService.delete(id),
+              "Deleting a researcher with associated experiments should throw"
+                  + " ResearcherCannotBeDeletedException");
 
-      Assertions.assertTrue(exception.getErrors().containsKey("experiments"));
-      Assertions.assertEquals(
-          "Researcher has experiments associated with them",
-          exception.getErrors().get("experiments"));
+      Assertions.assertAll(
+          "Researcher deletion exception validation",
+          () ->
+              Assertions.assertTrue(
+                  exception.getErrors().containsKey("experiments"),
+                  "Exception should contain an 'experiments' error"),
+          () ->
+              Assertions.assertEquals(
+                  "Researcher has experiments associated with them",
+                  exception.getErrors().get("experiments"),
+                  "Exception should contain the expected experiments error message"));
+
       Mockito.verify(researcherRepository).findById(id);
       Mockito.verify(researcherRepository, Mockito.never()).delete(Mockito.any());
     }

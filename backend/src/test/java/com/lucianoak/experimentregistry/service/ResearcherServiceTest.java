@@ -155,9 +155,15 @@ class ResearcherServiceTest {
 
       Assertions.assertAll(
           "Found researcher response",
-          () -> Assertions.assertEquals(researcher.getId(), result.id()),
-          () -> Assertions.assertEquals(researcher.getName(), result.name()),
-          () -> Assertions.assertEquals(researcher.getEmail(), result.email()));
+          () ->
+              Assertions.assertEquals(
+                  researcher.getId(), result.id(), "Researcher Id should match"),
+          () ->
+              Assertions.assertEquals(
+                  researcher.getName(), result.name(), "Researcher name should match"),
+          () ->
+              Assertions.assertEquals(
+                  researcher.getEmail(), result.email(), "Researcher email should match"));
 
       Mockito.verify(researcherRepository).findById(id);
     }
@@ -169,7 +175,11 @@ class ResearcherServiceTest {
       Mockito.when(researcherRepository.findById(id)).thenReturn(Optional.empty());
 
       Assertions.assertThrows(
-          ResearcherNotFoundException.class, () -> researcherService.findById(id));
+          ResearcherNotFoundException.class,
+          () -> researcherService.findById(id),
+          "Finding a researcher with a non-existing Id should throw ResearcherNotFoundException");
+
+      Mockito.verify(researcherRepository).findById(id);
 
       Mockito.verify(researcherRepository).findById(id);
     }

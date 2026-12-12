@@ -489,4 +489,11 @@ public class ExperimentServiceTest {
           "Checking title availability with existing title should return available as false");
     }
   }
+
+  @Nested
+  class FindAllTests {
+    // TODO:
+    // givenExperiments_whenFindingAll_thenReturnsListOfResponseDTOs
+    // givenNoExperiments_whenFindingAll_thenReturnsEmptyList
+  }
 }

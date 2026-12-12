@@ -44,7 +44,7 @@ public class ExperimentServiceTest {
   @Nested
   class CreateTests {
     // TODO:
-    // givenDuplicateStatusesName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException
+    // givenDuplicateParameterName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException
 
     @Test
     void givenValidData_whenCreatingExperiment_thenReturnsCreatedExperimentResponseDTO() {

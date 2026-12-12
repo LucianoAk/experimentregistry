@@ -364,14 +364,12 @@ public class ExperimentServiceTest {
 
     @Test
     void givenUnavailableWorkflow_whenCreatingExperiment_thenThrowsWorkflowNotFoundException() {
-      UUID researcherId = UUID.randomUUID();
-
       CreateExperimentRequestDTO dto =
           new CreateExperimentRequestDTO(
               "Experiment 1",
               LocalDate.now(),
               UUID.randomUUID(),
-              researcherId,
+              UUID.randomUUID(),
               List.of(
                   new CreateParameterRequestDTO(
                       "Parameter 1", BigDecimal.valueOf(10), "m", "Parameter description")));
@@ -380,7 +378,7 @@ public class ExperimentServiceTest {
           Researcher.builder().name("John Doe").email("john@example.com").build();
 
       Mockito.when(experimentRepository.existsByTitle(dto.title())).thenReturn(false);
-      Mockito.when(researcherRepository.findByIdAndActiveTrue(researcherId))
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(dto.researcherId()))
           .thenReturn(Optional.of(researcher));
       Mockito.when(workflowRepository.findByIdAndActiveTrue(dto.workflowId()))
           .thenReturn(Optional.empty());

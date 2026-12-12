@@ -628,8 +628,8 @@ public class ExperimentServiceTest {
                           e.getResearcher().getCreatedAt())))
               .toList(),
           result,
-          "Finding all with a single experiment should return list with the correct dto for the"
-              + " experiment");
+          "Finding all with a multiple experiments should return list with the correct dto for the"
+              + " experiments");
     }
   }
 }

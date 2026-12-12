@@ -495,9 +495,6 @@ public class ExperimentServiceTest {
 
   @Nested
   class FindAllTests {
-    // TODO:
-    // givenNoExperiments_whenFindingAll_thenReturnsEmptyList
-
     @Test
     void givenOneExperiment_whenFindingAll_thenReturnsCorrectDTO() {
       UUID workflowId = UUID.randomUUID();
@@ -630,6 +627,16 @@ public class ExperimentServiceTest {
           result,
           "Finding all with a multiple experiments should return list with the correct dto for the"
               + " experiments");
+    }
+
+    @Test
+    void givenNoExperiments_whenFindingAll_thenReturnsEmptyList() {
+      Mockito.when(experimentRepository.findAll()).thenReturn(List.of());
+
+      List<FindAllExperimentsResponseDTO> result = experimentService.findAll();
+
+      Assertions.assertTrue(
+          result.isEmpty(), "Finding all with a no experiments should return empty list");
     }
   }
 }

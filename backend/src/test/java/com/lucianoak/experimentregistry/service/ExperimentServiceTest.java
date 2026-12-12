@@ -43,9 +43,6 @@ public class ExperimentServiceTest {
 
   @Nested
   class CreateTests {
-    // TODO:
-    // givenDuplicateParameterName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException
-
     @Test
     void givenValidData_whenCreatingExperiment_thenReturnsCreatedExperimentResponseDTO() {
       UUID workflowId = UUID.randomUUID();
@@ -420,6 +417,45 @@ public class ExperimentServiceTest {
           () -> experimentService.create(dto),
           "Creating an experiment with a workflow that has no status should throw "
               + "NoStatusAssociatedWithWorkflowException");
+
+      Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
+    }
+
+    @Test
+    void
+        givenDuplicateParameterName_whenCreatingExperiment_thenThrowsParameterNameAlreadyExistsInExperimentException() {
+      CreateExperimentRequestDTO dto =
+          new CreateExperimentRequestDTO(
+              "Experiment 1",
+              LocalDate.now(),
+              UUID.randomUUID(),
+              UUID.randomUUID(),
+              List.of(
+                  new CreateParameterRequestDTO(
+                      "Duplicate Parameter", BigDecimal.valueOf(10), "m", "Parameter description"),
+                  new CreateParameterRequestDTO(
+                      "Duplicate Parameter",
+                      BigDecimal.valueOf(10),
+                      "m",
+                      "Parameter description")));
+
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
+      Workflow workflow = Workflow.builder().version(0).build();
+      ExperimentStatus experimentStatus = ExperimentStatus.builder().name("Draft").build();
+      workflow.addStatus(experimentStatus);
+
+      Mockito.when(experimentRepository.existsByTitle(dto.title())).thenReturn(false);
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(dto.researcherId()))
+          .thenReturn(Optional.of(researcher));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(dto.workflowId()))
+          .thenReturn(Optional.of(workflow));
+
+      Assertions.assertThrows(
+          ParameterNameAlreadyExistsInExperimentException.class,
+          () -> experimentService.create(dto),
+          "Creating an experiment with parameters that have duplicate names should throw "
+              + "ParameterNameAlreadyExistsInExperimentException");
 
       Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
     }

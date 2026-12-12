@@ -391,36 +391,37 @@ public class ExperimentServiceTest {
 
       Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
     }
-  }
 
-  @Test
-  void
-      givenWorkflowWithNoStatus_whenCreatingExperiment_thenThrowsNoStatusAssociatedWithWorkflowException() {
-    CreateExperimentRequestDTO dto =
-        new CreateExperimentRequestDTO(
-            "Experiment 1",
-            LocalDate.now(),
-            UUID.randomUUID(),
-            UUID.randomUUID(),
-            List.of(
-                new CreateParameterRequestDTO(
-                    "Parameter 1", BigDecimal.valueOf(10), "m", "Parameter description")));
+    @Test
+    void
+        givenWorkflowWithNoStatus_whenCreatingExperiment_thenThrowsNoStatusAssociatedWithWorkflowException() {
+      CreateExperimentRequestDTO dto =
+          new CreateExperimentRequestDTO(
+              "Experiment 1",
+              LocalDate.now(),
+              UUID.randomUUID(),
+              UUID.randomUUID(),
+              List.of(
+                  new CreateParameterRequestDTO(
+                      "Parameter 1", BigDecimal.valueOf(10), "m", "Parameter description")));
 
-    Researcher researcher = Researcher.builder().name("John Doe").email("john@example.com").build();
-    Workflow workflow = Workflow.builder().version(0).build();
+      Researcher researcher =
+          Researcher.builder().name("John Doe").email("john@example.com").build();
+      Workflow workflow = Workflow.builder().version(0).build();
 
-    Mockito.when(experimentRepository.existsByTitle(dto.title())).thenReturn(false);
-    Mockito.when(researcherRepository.findByIdAndActiveTrue(dto.researcherId()))
-        .thenReturn(Optional.of(researcher));
-    Mockito.when(workflowRepository.findByIdAndActiveTrue(dto.workflowId()))
-        .thenReturn(Optional.of(workflow));
+      Mockito.when(experimentRepository.existsByTitle(dto.title())).thenReturn(false);
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(dto.researcherId()))
+          .thenReturn(Optional.of(researcher));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(dto.workflowId()))
+          .thenReturn(Optional.of(workflow));
 
-    Assertions.assertThrows(
-        NoStatusAssociatedWithWorkflowException.class,
-        () -> experimentService.create(dto),
-        "Creating an experiment with a workflow that has no status should throw "
-            + "NoStatusAssociatedWithWorkflowException");
+      Assertions.assertThrows(
+          NoStatusAssociatedWithWorkflowException.class,
+          () -> experimentService.create(dto),
+          "Creating an experiment with a workflow that has no status should throw "
+              + "NoStatusAssociatedWithWorkflowException");
 
-    Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
+      Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
+    }
   }
 }

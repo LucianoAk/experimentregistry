@@ -465,9 +465,6 @@ public class ExperimentServiceTest {
 
   @Nested
   class CheckTitleAvailabilityTests {
-    // TODO:
-    // givenUnavailableTitle_whenCheckingTitleAvailability_thenReturnsFalse
-
     @Test
     void givenAvailableTitle_whenCheckingTitleAvailability_thenReturnsTrue() {
       String title = "Experiment 1";
@@ -478,6 +475,18 @@ public class ExperimentServiceTest {
       Assertions.assertTrue(
           result.available(),
           "Checking title availability with non existing title should return available as true");
+    }
+
+    @Test
+    void givenUnavailableTitle_whenCheckingTitleAvailability_thenReturnsFalse() {
+      String title = "Experiment 1";
+      Mockito.when(experimentRepository.existsByTitle(title)).thenReturn(true);
+
+      TitleAvailabilityResponseDTO result = experimentService.checkTitleAvailability(title);
+
+      Assertions.assertFalse(
+          result.available(),
+          "Checking title availability with existing title should return available as false");
     }
   }
 }

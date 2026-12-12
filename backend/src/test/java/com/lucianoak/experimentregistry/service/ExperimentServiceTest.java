@@ -493,7 +493,8 @@ public class ExperimentServiceTest {
   @Nested
   class FindAllTests {
     // TODO:
-    // givenExperiments_whenFindingAll_thenReturnsListOfResponseDTOs
+    // givenOneExperiment_whenFindingAll_thenReturnsCorrectDTO
+    // givenMultipleExperiments_whenFindingAll_thenReturnsAllDTOs
     // givenNoExperiments_whenFindingAll_thenReturnsEmptyList
   }
 }

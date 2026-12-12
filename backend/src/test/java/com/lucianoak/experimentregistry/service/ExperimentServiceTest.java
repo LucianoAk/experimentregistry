@@ -639,4 +639,13 @@ public class ExperimentServiceTest {
           result.isEmpty(), "Finding all with a no experiments should return empty list");
     }
   }
+
+  @Nested
+  class FindByIdTests {
+    // TODO:
+    // givenExistingExperiment_whenFindingById_thenReturnsFindExperimentByIdResponseDTO
+    // givenNonExistingExperiment_whenFindingById_thenThrowsExperimentNotFoundException
+    // givenExperimentWithParameters_whenFindingById_thenReturnsAllParameters
+    // givenExperimentWithoutParameters_whenFindingById_thenReturnsEmptyParameterList
+  }
 }

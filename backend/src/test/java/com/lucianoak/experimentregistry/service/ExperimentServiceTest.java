@@ -460,4 +460,11 @@ public class ExperimentServiceTest {
       Mockito.verify(experimentRepository, Mockito.never()).save(Mockito.any());
     }
   }
+
+  @Nested
+  class CheckTitleAvailabilityTests {
+    // TODO:
+    // givenAvailableTitle_whenCheckingTitleAvailability_thenReturnsTrue
+    // givenUnavailableTitle_whenCheckingTitleAvailability_thenReturnsFalse
+  }
 }

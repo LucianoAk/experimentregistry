@@ -2,9 +2,12 @@ package com.lucianoak.experimentregistry.service;
 
 import com.lucianoak.experimentregistry.dto.experiment.request.CreateExperimentRequestDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.CreateExperimentResponseDTO;
+import com.lucianoak.experimentregistry.dto.experiment.response.FindAllExperimentsResponseDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.TitleAvailabilityResponseDTO;
+import com.lucianoak.experimentregistry.dto.experimentstatus.response.FindExperimentStatusResponseDTO;
 import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterRequestDTO;
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
+import com.lucianoak.experimentregistry.dto.researcher.response.FindResearcherResponseDTO;
 import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
 import com.lucianoak.experimentregistry.exception.NoStatusAssociatedWithWorkflowException;
 import com.lucianoak.experimentregistry.exception.ParameterNameAlreadyExistsInExperimentException;
@@ -493,8 +496,67 @@ public class ExperimentServiceTest {
   @Nested
   class FindAllTests {
     // TODO:
-    // givenOneExperiment_whenFindingAll_thenReturnsCorrectDTO
     // givenMultipleExperiments_whenFindingAll_thenReturnsAllDTOs
     // givenNoExperiments_whenFindingAll_thenReturnsEmptyList
+
+    @Test
+    void givenOneExperiment_whenFindingAll_thenReturnsCorrectDTO() {
+      UUID workflowId = UUID.randomUUID();
+      UUID statusId = UUID.randomUUID();
+      UUID researcherId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow workflow = Workflow.builder().version(0).build();
+      workflow.setId(workflowId);
+      workflow.setCreatedAt(createdAt);
+
+      ExperimentStatus experimentStatus = ExperimentStatus.builder().name("Draft").build();
+      experimentStatus.setId(statusId);
+      experimentStatus.setCreatedAt(createdAt);
+      workflow.addStatus(experimentStatus);
+
+      Researcher researcher =
+          Researcher.builder().name("Researcher").email("researcher@email.com").build();
+      researcher.setId(researcherId);
+      researcher.setCreatedAt(createdAt);
+
+      List<Experiment> experiments =
+          List.of(
+              Experiment.builder()
+                  .title("Experiment 1")
+                  .startDate(LocalDate.now())
+                  .workflow(workflow)
+                  .status(experimentStatus)
+                  .researcher(researcher)
+                  .build());
+
+      Mockito.when(experimentRepository.findAll()).thenReturn(experiments);
+
+      List<FindAllExperimentsResponseDTO> result = experimentService.findAll();
+
+      Assertions.assertEquals(
+          experiments.stream()
+              .map(e ->
+                  new FindAllExperimentsResponseDTO(
+                      e.getId(),
+                      e.getTitle(),
+                      e.getStartDate(),
+                      e.getFinishDate(),
+                      new FindExperimentStatusResponseDTO(
+                          e.getStatus().getId(),
+                          e.getStatus().getName(),
+                          e.getStatus().getSequenceOrder(),
+                          e.getStatus().getCreatedAt()),
+                      new FindResearcherResponseDTO(
+                          e.getResearcher().getId(),
+                          e.getResearcher().getName(),
+                          e.getResearcher().getEmail(),
+                          e.getResearcher().getCreatedAt())))
+              .toList(),
+          result,
+          "Finding all with a single experiment should return list with the correct dto for the"
+              + " experiment");
+    }
   }
 }

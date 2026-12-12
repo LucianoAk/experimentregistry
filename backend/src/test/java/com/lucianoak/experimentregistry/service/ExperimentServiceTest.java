@@ -7,6 +7,7 @@ import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterReq
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
 import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
 import com.lucianoak.experimentregistry.exception.NoStatusAssociatedWithWorkflowException;
+import com.lucianoak.experimentregistry.exception.ParameterNameAlreadyExistsInExperimentException;
 import com.lucianoak.experimentregistry.exception.ResearcherNotFoundException;
 import com.lucianoak.experimentregistry.exception.WorkflowNotFoundException;
 import com.lucianoak.experimentregistry.model.Experiment;

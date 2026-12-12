@@ -466,7 +466,7 @@ public class ExperimentServiceTest {
   @Nested
   class CheckTitleAvailabilityTests {
     @Test
-    void givenAvailableTitle_whenCheckingTitleAvailability_thenReturnsTrue() {
+    void givenAvailableTitle_whenCheckingTitleAvailability_thenReturnsAvailableTrue() {
       String title = "Experiment 1";
       Mockito.when(experimentRepository.existsByTitle(title)).thenReturn(false);
 
@@ -478,7 +478,7 @@ public class ExperimentServiceTest {
     }
 
     @Test
-    void givenUnavailableTitle_whenCheckingTitleAvailability_thenReturnsFalse() {
+    void givenUnavailableTitle_whenCheckingTitleAvailability_thenReturnsAvailableFalse() {
       String title = "Experiment 1";
       Mockito.when(experimentRepository.existsByTitle(title)).thenReturn(true);
 

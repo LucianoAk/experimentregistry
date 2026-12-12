@@ -2,6 +2,7 @@ package com.lucianoak.experimentregistry.service;
 
 import com.lucianoak.experimentregistry.dto.experiment.request.CreateExperimentRequestDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.CreateExperimentResponseDTO;
+import com.lucianoak.experimentregistry.dto.experiment.response.TitleAvailabilityResponseDTO;
 import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterRequestDTO;
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
 import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
@@ -464,7 +465,18 @@ public class ExperimentServiceTest {
   @Nested
   class CheckTitleAvailabilityTests {
     // TODO:
-    // givenAvailableTitle_whenCheckingTitleAvailability_thenReturnsTrue
     // givenUnavailableTitle_whenCheckingTitleAvailability_thenReturnsFalse
+
+    @Test
+    void givenAvailableTitle_whenCheckingTitleAvailability_thenReturnsTrue() {
+      String title = "Experiment 1";
+      Mockito.when(experimentRepository.existsByTitle(title)).thenReturn(false);
+
+      TitleAvailabilityResponseDTO result = experimentService.checkTitleAvailability(title);
+
+      Assertions.assertTrue(
+          result.available(),
+          "Checking title availability with non existing title should return available as true");
+    }
   }
 }

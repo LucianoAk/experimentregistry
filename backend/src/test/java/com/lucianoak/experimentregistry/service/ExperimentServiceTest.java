@@ -3,11 +3,14 @@ package com.lucianoak.experimentregistry.service;
 import com.lucianoak.experimentregistry.dto.experiment.request.CreateExperimentRequestDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.CreateExperimentResponseDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.FindAllExperimentsResponseDTO;
+import com.lucianoak.experimentregistry.dto.experiment.response.FindExperimentByIdResponseDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.TitleAvailabilityResponseDTO;
 import com.lucianoak.experimentregistry.dto.experimentstatus.response.FindExperimentStatusResponseDTO;
 import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterRequestDTO;
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
+import com.lucianoak.experimentregistry.dto.parameter.response.FindParameterResponseDTO;
 import com.lucianoak.experimentregistry.dto.researcher.response.FindResearcherResponseDTO;
+import com.lucianoak.experimentregistry.dto.workflow.response.FindWorkflowResponseDTO;
 import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
 import com.lucianoak.experimentregistry.exception.NoStatusAssociatedWithWorkflowException;
 import com.lucianoak.experimentregistry.exception.ParameterNameAlreadyExistsInExperimentException;
@@ -643,9 +646,85 @@ public class ExperimentServiceTest {
   @Nested
   class FindByIdTests {
     // TODO:
-    // givenExistingExperiment_whenFindingById_thenReturnsFindExperimentByIdResponseDTO
     // givenNonExistingExperiment_whenFindingById_thenThrowsExperimentNotFoundException
     // givenExperimentWithParameters_whenFindingById_thenReturnsAllParameters
     // givenExperimentWithoutParameters_whenFindingById_thenReturnsEmptyParameterList
+
+    @Test
+    void givenExistingExperiment_whenFindingById_thenReturnsFindExperimentByIdResponseDTO() {
+      UUID workflowId = UUID.randomUUID();
+      UUID statusId = UUID.randomUUID();
+      UUID researcherId = UUID.randomUUID();
+      UUID experimentId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow workflow = Workflow.builder().version(0).build();
+      workflow.setId(workflowId);
+      workflow.setCreatedAt(createdAt);
+
+      ExperimentStatus experimentStatus = ExperimentStatus.builder().name("Draft").build();
+      experimentStatus.setId(statusId);
+      experimentStatus.setCreatedAt(createdAt);
+      workflow.addStatus(experimentStatus);
+
+      Researcher researcher =
+          Researcher.builder().name("Researcher").email("researcher@email.com").build();
+      researcher.setId(researcherId);
+      researcher.setCreatedAt(createdAt);
+
+      Experiment experiment =
+          Experiment.builder()
+              .title("Experiment 1")
+              .startDate(LocalDate.now())
+              .workflow(workflow)
+              .status(experimentStatus)
+              .researcher(researcher)
+              .build();
+      experiment.setId(experimentId);
+
+      Mockito.when(experimentRepository.findById(experimentId)).thenReturn(Optional.of(experiment));
+
+      FindExperimentByIdResponseDTO result = experimentService.findById(experimentId);
+
+      Assertions.assertEquals(
+          new FindExperimentByIdResponseDTO(
+              experiment.getId(),
+              experiment.getTitle(),
+              experiment.getStartDate(),
+              experiment.getFinishDate(),
+              experiment.getResult(),
+              new FindWorkflowResponseDTO(
+                  experiment.getWorkflow().getId(),
+                  experiment.getWorkflow().getVersion(),
+                  experiment.getWorkflow().getStatuses().stream()
+                      .map(s ->
+                          new FindExperimentStatusResponseDTO(
+                              s.getId(), s.getName(), s.getSequenceOrder(), s.getCreatedAt()))
+                      .toList(),
+                  experiment.getWorkflow().getCreatedAt()),
+              new FindExperimentStatusResponseDTO(
+                  experiment.getStatus().getId(),
+                  experiment.getStatus().getName(),
+                  experiment.getStatus().getSequenceOrder(),
+                  experiment.getStatus().getCreatedAt()),
+              new FindResearcherResponseDTO(
+                  experiment.getResearcher().getId(),
+                  experiment.getResearcher().getName(),
+                  experiment.getResearcher().getEmail(),
+                  experiment.getResearcher().getCreatedAt()),
+              experiment.getParameters().stream()
+                  .map(p ->
+                      new FindParameterResponseDTO(
+                          p.getId(),
+                          p.getName(),
+                          p.getMeasurement(),
+                          p.getUnit(),
+                          p.getDescription(),
+                          p.getCreatedAt()))
+                  .toList(),
+              experiment.getCreatedAt()),
+          result);
+    }
   }
 }

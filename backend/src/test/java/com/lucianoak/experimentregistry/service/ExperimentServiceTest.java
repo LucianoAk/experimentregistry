@@ -724,7 +724,8 @@ public class ExperimentServiceTest {
                           p.getCreatedAt()))
                   .toList(),
               experiment.getCreatedAt()),
-          result);
+          result,
+          "Finding by id with a existing experiment should return FindExperimentByIdResponseDTO");
     }
   }
 }

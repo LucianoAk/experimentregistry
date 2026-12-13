@@ -736,4 +736,28 @@ public class ExperimentServiceTest {
           "Finding by id with a non existing experiment should throw ExperimentNotFoundException");
     }
   }
+
+  @Nested
+  class UpdateTests {
+    // TODO:
+    // givenProvidedTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedTitle
+    // givenProvidedStartDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedStartDate
+    // givenProvidedFinishDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedFinishDate
+    // givenProvidedResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResult
+    // givenProvidedWorkflow_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedWorkflowAndStatus
+    // givenProvidedResearcher_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResearcher
+    // givenAllFields_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithAllFieldsUpdated
+    // givenNullTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle
+    // givenBlankTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle
+    // givenNullResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResult
+    // givenBlankResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResult
+    // givenNullStartDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedStartDate
+    // givenNullFinishDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedFinishDate
+    // givenNullWorkflowId_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedWorkflowAndStatus
+    // givenNullResearcherId_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResearcher
+    // givenUnavailableExperiment_whenUpdating_thenThrowsExperimentNotFoundException
+    // givenUnavailableWorkflow_whenUpdating_thenThrowsWorkflowNotFoundException
+    // givenWorkflowWithoutStatuses_whenUpdating_thenThrowsNoStatusAssociatedWithWorkflowException
+    // givenUnavailableResearcher_whenUpdating_thenThrowsResearcherNotFoundException
+  }
 }

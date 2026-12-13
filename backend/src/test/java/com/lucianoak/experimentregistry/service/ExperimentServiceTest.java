@@ -646,10 +646,6 @@ public class ExperimentServiceTest {
 
   @Nested
   class FindByIdTests {
-    // TODO:
-    // givenExperimentWithParameters_whenFindingById_thenReturnsAllParameters
-    // givenExperimentWithoutParameters_whenFindingById_thenReturnsEmptyParameterList
-
     @Test
     void givenExistingExperiment_whenFindingById_thenReturnsFindExperimentByIdResponseDTO() {
       UUID workflowId = UUID.randomUUID();

@@ -12,6 +12,7 @@ import com.lucianoak.experimentregistry.dto.parameter.response.FindParameterResp
 import com.lucianoak.experimentregistry.dto.researcher.response.FindResearcherResponseDTO;
 import com.lucianoak.experimentregistry.dto.workflow.response.FindWorkflowResponseDTO;
 import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
+import com.lucianoak.experimentregistry.exception.ExperimentNotFoundException;
 import com.lucianoak.experimentregistry.exception.NoStatusAssociatedWithWorkflowException;
 import com.lucianoak.experimentregistry.exception.ParameterNameAlreadyExistsInExperimentException;
 import com.lucianoak.experimentregistry.exception.ResearcherNotFoundException;
@@ -646,7 +647,6 @@ public class ExperimentServiceTest {
   @Nested
   class FindByIdTests {
     // TODO:
-    // givenNonExistingExperiment_whenFindingById_thenThrowsExperimentNotFoundException
     // givenExperimentWithParameters_whenFindingById_thenReturnsAllParameters
     // givenExperimentWithoutParameters_whenFindingById_thenReturnsEmptyParameterList
 
@@ -726,6 +726,18 @@ public class ExperimentServiceTest {
               experiment.getCreatedAt()),
           result,
           "Finding by id with a existing experiment should return FindExperimentByIdResponseDTO");
+    }
+
+    @Test
+    void givenNonExistingExperiment_whenFindingById_thenThrowsExperimentNotFoundException() {
+      UUID experimentId = UUID.randomUUID();
+
+      Mockito.when(experimentRepository.findById(experimentId)).thenReturn(Optional.empty());
+
+      Assertions.assertThrows(
+          ExperimentNotFoundException.class,
+          () -> experimentService.findById(experimentId),
+          "Finding by id with a non existing experiment should throw ExperimentNotFoundException");
     }
   }
 }

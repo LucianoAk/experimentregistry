@@ -1,10 +1,12 @@
 package com.lucianoak.experimentregistry.service;
 
 import com.lucianoak.experimentregistry.dto.experiment.request.CreateExperimentRequestDTO;
+import com.lucianoak.experimentregistry.dto.experiment.request.UpdateExperimentRequestDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.CreateExperimentResponseDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.FindAllExperimentsResponseDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.FindExperimentByIdResponseDTO;
 import com.lucianoak.experimentregistry.dto.experiment.response.TitleAvailabilityResponseDTO;
+import com.lucianoak.experimentregistry.dto.experiment.response.UpdateExperimentResponseDTO;
 import com.lucianoak.experimentregistry.dto.experimentstatus.response.FindExperimentStatusResponseDTO;
 import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterRequestDTO;
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
@@ -740,7 +742,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenProvidedTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedTitle
     // givenProvidedStartDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedStartDate
     // givenProvidedFinishDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedFinishDate
     // givenProvidedResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResult
@@ -759,5 +760,52 @@ public class ExperimentServiceTest {
     // givenUnavailableWorkflow_whenUpdating_thenThrowsWorkflowNotFoundException
     // givenWorkflowWithoutStatuses_whenUpdating_thenThrowsNoStatusAssociatedWithWorkflowException
     // givenUnavailableResearcher_whenUpdating_thenThrowsResearcherNotFoundException
+
+    @Test
+    void givenProvidedTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedTitle() {
+      UUID workflowId = UUID.randomUUID();
+      UUID statusId = UUID.randomUUID();
+      UUID researcherId = UUID.randomUUID();
+      UUID experimentId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow workflow = Workflow.builder().version(0).build();
+      workflow.setId(workflowId);
+      workflow.setCreatedAt(createdAt);
+
+      ExperimentStatus experimentStatus = ExperimentStatus.builder().name("Draft").build();
+      experimentStatus.setId(statusId);
+      experimentStatus.setCreatedAt(createdAt);
+      workflow.addStatus(experimentStatus);
+
+      Researcher researcher =
+          Researcher.builder().name("Researcher").email("researcher@email.com").build();
+      researcher.setId(researcherId);
+      researcher.setCreatedAt(createdAt);
+
+      Experiment experiment =
+          Experiment.builder()
+              .title("Experiment 1")
+              .startDate(LocalDate.now())
+              .workflow(workflow)
+              .status(experimentStatus)
+              .researcher(researcher)
+              .build();
+      experiment.setId(experimentId);
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO("new title", null, null, null, null, null);
+
+      Mockito.when(experimentRepository.findById(experimentId)).thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experimentId, dto);
+
+      Assertions.assertEquals(
+          dto.title(),
+          result.title(),
+          "Updating with a provided title should return dto with updated title");
+    }
   }
 }

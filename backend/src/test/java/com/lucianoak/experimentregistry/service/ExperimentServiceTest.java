@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -761,8 +762,10 @@ public class ExperimentServiceTest {
     // givenWorkflowWithoutStatuses_whenUpdating_thenThrowsNoStatusAssociatedWithWorkflowException
     // givenUnavailableResearcher_whenUpdating_thenThrowsResearcherNotFoundException
 
-    @Test
-    void givenProvidedTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedTitle() {
+    private Experiment experiment;
+
+    @BeforeEach
+    void setup() {
       UUID workflowId = UUID.randomUUID();
       UUID statusId = UUID.randomUUID();
       UUID researcherId = UUID.randomUUID();
@@ -784,7 +787,7 @@ public class ExperimentServiceTest {
       researcher.setId(researcherId);
       researcher.setCreatedAt(createdAt);
 
-      Experiment experiment =
+      experiment =
           Experiment.builder()
               .title("Experiment 1")
               .startDate(LocalDate.now())
@@ -793,14 +796,18 @@ public class ExperimentServiceTest {
               .researcher(researcher)
               .build();
       experiment.setId(experimentId);
+    }
 
+    @Test
+    void givenProvidedTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedTitle() {
       UpdateExperimentRequestDTO dto =
           new UpdateExperimentRequestDTO("new title", null, null, null, null, null);
 
-      Mockito.when(experimentRepository.findById(experimentId)).thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
       Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
 
-      UpdateExperimentResponseDTO result = experimentService.update(experimentId, dto);
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
       Assertions.assertEquals(
           dto.title(),

@@ -743,7 +743,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenProvidedResearcher_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResearcher
     // givenAllFields_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithAllFieldsUpdated
     // givenNullTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle
     // givenBlankTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle
@@ -928,6 +927,38 @@ public class ExperimentServiceTest {
                           result.status(),
                           "Updating with a provided workflow should return dto with updated"
                               + " experiment status")));
+    }
+
+    @Test
+    void
+        givenProvidedResearcher_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResearcher() {
+      UUID researcherId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Researcher newResearcher =
+          Researcher.builder().name("Researcher").email("researcher@email.com").build();
+      newResearcher.setId(researcherId);
+      newResearcher.setCreatedAt(createdAt);
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(null, null, null, null, null, newResearcher.getId());
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(newResearcher.getId()))
+          .thenReturn(Optional.of(newResearcher));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
+
+      Assertions.assertEquals(
+          new FindResearcherResponseDTO(
+              newResearcher.getId(),
+              newResearcher.getName(),
+              newResearcher.getEmail(),
+              newResearcher.getCreatedAt()),
+          result.researcher());
     }
   }
 }

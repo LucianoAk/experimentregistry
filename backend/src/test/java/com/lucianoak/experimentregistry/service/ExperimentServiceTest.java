@@ -814,5 +814,23 @@ public class ExperimentServiceTest {
           result.title(),
           "Updating with a provided title should return dto with updated title");
     }
+
+    @Test
+    void
+        givenProvidedStartDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedStartDate() {
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(null, LocalDate.of(1970, 1, 1), null, null, null, null);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
+
+      Assertions.assertEquals(
+          dto.startDate(),
+          result.startDate(),
+          "Updating with a provided start date should return dto with updated start date");
+    }
   }
 }

@@ -743,7 +743,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenProvidedWorkflow_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedWorkflowAndStatus
     // givenProvidedResearcher_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResearcher
     // givenAllFields_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithAllFieldsUpdated
     // givenNullTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle
@@ -864,6 +863,71 @@ public class ExperimentServiceTest {
           dto.result(),
           result.result(),
           "Updating with a provided result should return dto with updated result");
+    }
+
+    @Test
+    void
+        givenProvidedWorkflow_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedWorkflowAndStatus() {
+      UUID newWorkflowId = UUID.randomUUID();
+      UUID newStatusId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow newWorkflow = Workflow.builder().version(1).build();
+      newWorkflow.setId(newWorkflowId);
+      newWorkflow.setCreatedAt(createdAt);
+
+      ExperimentStatus newExperimentStatus = ExperimentStatus.builder().name("TO DO").build();
+      newExperimentStatus.setId(newStatusId);
+      newExperimentStatus.setCreatedAt(createdAt);
+      newWorkflow.addStatus(newExperimentStatus);
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(null, null, null, null, newWorkflow.getId(), null);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(newWorkflow.getId()))
+          .thenReturn(Optional.of(newWorkflow));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
+
+      Assertions.assertAll(
+          "Update experiment response",
+          () ->
+              Assertions.assertAll(
+                  "Workflow information",
+                  () ->
+                      Assertions.assertEquals(
+                          new FindWorkflowResponseDTO(
+                              newWorkflow.getId(),
+                              newWorkflow.getVersion(),
+                              newWorkflow.getStatuses().stream()
+                                  .map(s ->
+                                      new FindExperimentStatusResponseDTO(
+                                          s.getId(),
+                                          s.getName(),
+                                          s.getSequenceOrder(),
+                                          s.getCreatedAt()))
+                                  .toList(),
+                              newWorkflow.getCreatedAt()),
+                          result.workflow(),
+                          "Updating with a provided workflow should return dto with updated"
+                              + " workflow")),
+          () ->
+              Assertions.assertAll(
+                  "Experiment Status information",
+                  () ->
+                      Assertions.assertEquals(
+                          new FindExperimentStatusResponseDTO(
+                              newExperimentStatus.getId(),
+                              newExperimentStatus.getName(),
+                              newExperimentStatus.getSequenceOrder(),
+                              newExperimentStatus.getCreatedAt()),
+                          result.status(),
+                          "Updating with a provided workflow should return dto with updated"
+                              + " experiment status")));
     }
   }
 }

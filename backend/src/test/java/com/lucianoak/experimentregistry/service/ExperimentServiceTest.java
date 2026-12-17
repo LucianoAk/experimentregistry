@@ -742,9 +742,6 @@ public class ExperimentServiceTest {
 
   @Nested
   class UpdateTests {
-    // TODO:
-    // givenUnavailableResearcher_whenUpdating_thenThrowsResearcherNotFoundException
-
     private Experiment experiment;
 
     @BeforeEach
@@ -1492,6 +1489,24 @@ public class ExperimentServiceTest {
           () -> experimentService.update(experiment.getId(), dto),
           "Updating with a worklfow that has no status associated should throw"
               + " NoStatusAssociatedWithWorkflowException");
+    }
+
+    @Test
+    void givenUnavailableResearcher_whenUpdating_thenThrowsResearcherNotFoundException() {
+      UUID researcherId = UUID.randomUUID();
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(researcherId))
+          .thenReturn(Optional.empty());
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(null, null, null, null, null, researcherId);
+
+      Assertions.assertThrows(
+          ResearcherNotFoundException.class,
+          () -> experimentService.update(experiment.getId(), dto),
+          "Updating with unavailable researcher should throw ResearcherNotFoundException");
     }
   }
 }

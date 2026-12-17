@@ -743,7 +743,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenNullWorkflowId_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedWorkflowAndStatus
     // givenNullResearcherId_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResearcher
     // givenUnavailableExperiment_whenUpdating_thenThrowsExperimentNotFoundException
     // givenUnavailableWorkflow_whenUpdating_thenThrowsWorkflowNotFoundException
@@ -1327,6 +1326,51 @@ public class ExperimentServiceTest {
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
       Assertions.assertEquals(originalResult, result.result());
+    }
+
+    @Test
+    void
+        givenNullWorkflowId_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedWorkflowAndStatus() {
+      UUID newResearcherId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Researcher newResearcher =
+          Researcher.builder().name("New Researcher").email("newresearcher@email.com").build();
+      newResearcher.setId(newResearcherId);
+      newResearcher.setCreatedAt(createdAt);
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(
+              "New title",
+              LocalDate.of(1970, 1, 1),
+              LocalDate.of(1970, 2, 1),
+              "Success",
+              null,
+              newResearcherId);
+
+      Workflow originalWorkflow = experiment.getWorkflow();
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(newResearcherId))
+          .thenReturn(Optional.of(newResearcher));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
+
+      Assertions.assertEquals(
+          new FindWorkflowResponseDTO(
+              originalWorkflow.getId(),
+              originalWorkflow.getVersion(),
+              originalWorkflow.getStatuses().stream()
+                  .map(s ->
+                      new FindExperimentStatusResponseDTO(
+                          s.getId(), s.getName(), s.getSequenceOrder(), s.getCreatedAt()))
+                  .toList(),
+              originalWorkflow.getCreatedAt()),
+          result.workflow());
+      Mockito.verifyNoInteractions(workflowRepository);
     }
   }
 }

@@ -1443,13 +1443,7 @@ public class ExperimentServiceTest {
       Mockito.when(experimentRepository.findById(experimentId)).thenReturn(Optional.empty());
 
       UpdateExperimentRequestDTO dto =
-          new UpdateExperimentRequestDTO(
-              "New title",
-              LocalDate.of(1970, 1, 1),
-              LocalDate.of(1970, 2, 1),
-              "Success",
-              UUID.randomUUID(),
-              UUID.randomUUID());
+          new UpdateExperimentRequestDTO(null, null, null, null, null, null);
 
       Assertions.assertThrows(
           ExperimentNotFoundException.class,
@@ -1467,13 +1461,7 @@ public class ExperimentServiceTest {
           .thenReturn(Optional.empty());
 
       UpdateExperimentRequestDTO dto =
-          new UpdateExperimentRequestDTO(
-              "New title",
-              LocalDate.of(1970, 1, 1),
-              LocalDate.of(1970, 2, 1),
-              "Success",
-              workflowId,
-              UUID.randomUUID());
+          new UpdateExperimentRequestDTO(null, null, null, null, workflowId, null);
 
       Assertions.assertThrows(
           WorkflowNotFoundException.class,

@@ -743,7 +743,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenProvidedFinishDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedFinishDate
     // givenProvidedResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResult
     // givenProvidedWorkflow_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedWorkflowAndStatus
     // givenProvidedResearcher_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResearcher
@@ -830,6 +829,24 @@ public class ExperimentServiceTest {
           dto.startDate(),
           result.startDate(),
           "Updating with a provided start date should return dto with updated start date");
+    }
+
+    @Test
+    void
+        givenProvidedFinishDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedFinishDate() {
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(null, null, LocalDate.of(1970, 1, 1), null, null, null);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
+
+      Assertions.assertEquals(
+          dto.finishDate(),
+          result.finishDate(),
+          "Updating with a provided finish date should return dto with updated finish date");
     }
   }
 }

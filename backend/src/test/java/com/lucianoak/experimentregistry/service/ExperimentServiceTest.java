@@ -745,7 +745,6 @@ public class ExperimentServiceTest {
     // TODO:
     // givenNullResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResult
     // givenBlankResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResult
-    // givenNullStartDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedStartDate
     // givenNullFinishDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedFinishDate
     // givenNullWorkflowId_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedWorkflowAndStatus
     // givenNullResearcherId_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResearcher
@@ -1145,6 +1144,53 @@ public class ExperimentServiceTest {
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
       Assertions.assertEquals(originalTitle, result.title());
+    }
+
+    @Test
+    void
+        givenNullStartDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedStartDate() {
+      UUID newWorkflowId = UUID.randomUUID();
+      UUID newStatusId = UUID.randomUUID();
+      UUID newResearcherId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow newWorkflow = Workflow.builder().version(1).build();
+      newWorkflow.setId(newWorkflowId);
+      newWorkflow.setCreatedAt(createdAt);
+
+      ExperimentStatus newExperimentStatus = ExperimentStatus.builder().name("TO DO").build();
+      newExperimentStatus.setId(newStatusId);
+      newExperimentStatus.setCreatedAt(createdAt);
+      newWorkflow.addStatus(newExperimentStatus);
+
+      Researcher newResearcher =
+          Researcher.builder().name("New Researcher").email("newresearcher@email.com").build();
+      newResearcher.setId(newResearcherId);
+      newResearcher.setCreatedAt(createdAt);
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(
+              "New title",
+              null,
+              LocalDate.of(1970, 2, 1),
+              "Success",
+              newWorkflowId,
+              newResearcherId);
+
+      LocalDate originalStartDate = experiment.getStartDate();
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(newWorkflowId))
+          .thenReturn(Optional.of(newWorkflow));
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(newResearcherId))
+          .thenReturn(Optional.of(newResearcher));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
+
+      Assertions.assertEquals(originalStartDate, result.startDate());
     }
   }
 }

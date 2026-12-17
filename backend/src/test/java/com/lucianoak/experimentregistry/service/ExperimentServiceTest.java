@@ -743,7 +743,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenProvidedStartDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedStartDate
     // givenProvidedFinishDate_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedFinishDate
     // givenProvidedResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedResult
     // givenProvidedWorkflow_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUpdatedWorkflowAndStatus

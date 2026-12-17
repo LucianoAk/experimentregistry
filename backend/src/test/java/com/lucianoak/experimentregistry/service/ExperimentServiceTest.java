@@ -743,7 +743,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenWorkflowWithoutStatuses_whenUpdating_thenThrowsNoStatusAssociatedWithWorkflowException
     // givenUnavailableResearcher_whenUpdating_thenThrowsResearcherNotFoundException
 
     private Experiment experiment;
@@ -1467,6 +1466,32 @@ public class ExperimentServiceTest {
           WorkflowNotFoundException.class,
           () -> experimentService.update(experiment.getId(), dto),
           "Updating with unavailable worklfow should throw WorkflowNotFoundException");
+    }
+
+    @Test
+    void
+        givenWorkflowWithoutStatuses_whenUpdating_thenThrowsNoStatusAssociatedWithWorkflowException() {
+      UUID newWorkflowId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow newWorkflow = Workflow.builder().version(1).build();
+      newWorkflow.setId(newWorkflowId);
+      newWorkflow.setCreatedAt(createdAt);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(newWorkflowId))
+          .thenReturn(Optional.of(newWorkflow));
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(null, null, null, null, newWorkflowId, null);
+
+      Assertions.assertThrows(
+          NoStatusAssociatedWithWorkflowException.class,
+          () -> experimentService.update(experiment.getId(), dto),
+          "Updating with a worklfow that has no status associated should throw"
+              + " NoStatusAssociatedWithWorkflowException");
     }
   }
 }

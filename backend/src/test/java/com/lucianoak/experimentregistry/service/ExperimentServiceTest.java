@@ -950,7 +950,8 @@ public class ExperimentServiceTest {
               newResearcher.getName(),
               newResearcher.getEmail(),
               newResearcher.getCreatedAt()),
-          result.researcher());
+          result.researcher(),
+          "Updating with a provided researcher should return dto with updated researcher");
     }
 
     @Test
@@ -1093,7 +1094,10 @@ public class ExperimentServiceTest {
 
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
-      Assertions.assertEquals(originalTitle, result.title());
+      Assertions.assertEquals(
+          originalTitle,
+          result.title(),
+          "Updating with a null title should return dto with unchanged title");
     }
 
     @Test
@@ -1139,7 +1143,10 @@ public class ExperimentServiceTest {
 
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
-      Assertions.assertEquals(originalTitle, result.title());
+      Assertions.assertEquals(
+          originalTitle,
+          result.title(),
+          "Updating with a blank title should return dto with unchanged title");
     }
 
     @Test
@@ -1186,7 +1193,10 @@ public class ExperimentServiceTest {
 
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
-      Assertions.assertEquals(originalStartDate, result.startDate());
+      Assertions.assertEquals(
+          originalStartDate,
+          result.startDate(),
+          "Updating with a null start date return dto with unchanged start date");
     }
 
     @Test
@@ -1233,7 +1243,10 @@ public class ExperimentServiceTest {
 
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
-      Assertions.assertEquals(originalFinishDate, result.finishDate());
+      Assertions.assertEquals(
+          originalFinishDate,
+          result.finishDate(),
+          "Updating with a null finish date return dto with unchanged finish date");
     }
 
     @Test
@@ -1279,7 +1292,10 @@ public class ExperimentServiceTest {
 
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
-      Assertions.assertEquals(originalResult, result.result());
+      Assertions.assertEquals(
+          originalResult,
+          result.result(),
+          "Updating with a null result return dto with unchanged result");
     }
 
     @Test
@@ -1325,7 +1341,10 @@ public class ExperimentServiceTest {
 
       UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
 
-      Assertions.assertEquals(originalResult, result.result());
+      Assertions.assertEquals(
+          originalResult,
+          result.result(),
+          "Updating with a blank result return dto with unchanged result");
     }
 
     @Test
@@ -1369,7 +1388,8 @@ public class ExperimentServiceTest {
                           s.getId(), s.getName(), s.getSequenceOrder(), s.getCreatedAt()))
                   .toList(),
               originalWorkflow.getCreatedAt()),
-          result.workflow());
+          result.workflow(),
+          "Updating with a null workflowId return dto with unchanged workflow");
       Mockito.verifyNoInteractions(workflowRepository);
     }
   }

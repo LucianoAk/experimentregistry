@@ -743,7 +743,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateTests {
     // TODO:
-    // givenNullTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle
     // givenBlankTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle
     // givenNullResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResult
     // givenBlankResult_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedResult
@@ -1055,6 +1054,52 @@ public class ExperimentServiceTest {
                       newResearcher.getCreatedAt()),
                   result.researcher(),
                   "Updating with all fields provided should return dto with updated researcher"));
+    }
+
+    @Test
+    void givenNullTitle_whenUpdating_thenReturnsUpdateExperimentResponseDTOWithUnchangedTitle() {
+      UUID newWorkflowId = UUID.randomUUID();
+      UUID newStatusId = UUID.randomUUID();
+      UUID newResearcherId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow newWorkflow = Workflow.builder().version(1).build();
+      newWorkflow.setId(newWorkflowId);
+      newWorkflow.setCreatedAt(createdAt);
+
+      ExperimentStatus newExperimentStatus = ExperimentStatus.builder().name("TO DO").build();
+      newExperimentStatus.setId(newStatusId);
+      newExperimentStatus.setCreatedAt(createdAt);
+      newWorkflow.addStatus(newExperimentStatus);
+
+      Researcher newResearcher =
+          Researcher.builder().name("New Researcher").email("newresearcher@email.com").build();
+      newResearcher.setId(newResearcherId);
+      newResearcher.setCreatedAt(createdAt);
+
+      UpdateExperimentRequestDTO dto =
+          new UpdateExperimentRequestDTO(
+              null,
+              LocalDate.of(1970, 1, 1),
+              LocalDate.of(1970, 2, 1),
+              "Success",
+              newWorkflowId,
+              newResearcherId);
+
+      String originalTitle = experiment.getTitle();
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(workflowRepository.findByIdAndActiveTrue(newWorkflowId))
+          .thenReturn(Optional.of(newWorkflow));
+      Mockito.when(researcherRepository.findByIdAndActiveTrue(newResearcherId))
+          .thenReturn(Optional.of(newResearcher));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      UpdateExperimentResponseDTO result = experimentService.update(experiment.getId(), dto);
+
+      Assertions.assertEquals(originalTitle, result.title());
     }
   }
 }

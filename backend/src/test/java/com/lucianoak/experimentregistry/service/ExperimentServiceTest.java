@@ -1512,9 +1512,6 @@ public class ExperimentServiceTest {
 
   @Nested
   class DeleteTests {
-    // TODO:
-    // givenNonExistingExperiment_whenDeleting_thenThrowsExperimentNotFoundException
-
     @Test
     void givenExistingExperiment_whenDeleting_thenExperimentIsDeleted() {
       UUID workflowId = UUID.randomUUID();
@@ -1555,6 +1552,18 @@ public class ExperimentServiceTest {
 
       Mockito.verify(experimentRepository).findById(experiment.getId());
       Mockito.verify(experimentRepository).delete(experiment);
+    }
+
+    @Test
+    void givenNonExistingExperiment_whenDeleting_thenThrowsExperimentNotFoundException() {
+      UUID experimentId = UUID.randomUUID();
+
+      Mockito.when(experimentRepository.findById(experimentId)).thenReturn(Optional.empty());
+
+      Assertions.assertThrows(
+          ExperimentNotFoundException.class,
+          () -> experimentService.delete(experimentId),
+          "Updating with non existing experiment should throw ExperimentNotFoundException");
     }
   }
 }

@@ -1509,4 +1509,11 @@ public class ExperimentServiceTest {
           "Updating with unavailable researcher should throw ResearcherNotFoundException");
     }
   }
+
+  @Nested
+  class DeleteTests {
+    // TODO:
+    // givenExistingExperiment_whenDeleting_thenExperimentIsDeleted
+    // givenNonExistingExperiment_whenDeleting_thenThrowsExperimentNotFoundException
+  }
 }

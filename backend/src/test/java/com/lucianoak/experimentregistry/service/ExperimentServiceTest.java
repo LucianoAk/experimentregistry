@@ -1513,7 +1513,48 @@ public class ExperimentServiceTest {
   @Nested
   class DeleteTests {
     // TODO:
-    // givenExistingExperiment_whenDeleting_thenExperimentIsDeleted
     // givenNonExistingExperiment_whenDeleting_thenThrowsExperimentNotFoundException
+
+    @Test
+    void givenExistingExperiment_whenDeleting_thenExperimentIsDeleted() {
+      UUID workflowId = UUID.randomUUID();
+      UUID statusId = UUID.randomUUID();
+      UUID researcherId = UUID.randomUUID();
+      UUID experimentId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow workflow = Workflow.builder().version(0).build();
+      workflow.setId(workflowId);
+      workflow.setCreatedAt(createdAt);
+
+      ExperimentStatus experimentStatus = ExperimentStatus.builder().name("Draft").build();
+      experimentStatus.setId(statusId);
+      experimentStatus.setCreatedAt(createdAt);
+      workflow.addStatus(experimentStatus);
+
+      Researcher researcher =
+          Researcher.builder().name("Researcher").email("researcher@email.com").build();
+      researcher.setId(researcherId);
+      researcher.setCreatedAt(createdAt);
+
+      Experiment experiment =
+          Experiment.builder()
+              .title("Experiment 1")
+              .startDate(LocalDate.now())
+              .workflow(workflow)
+              .status(experimentStatus)
+              .researcher(researcher)
+              .build();
+      experiment.setId(experimentId);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+
+      experimentService.delete(experiment.getId());
+
+      Mockito.verify(experimentRepository).findById(experiment.getId());
+      Mockito.verify(experimentRepository).delete(experiment);
+    }
   }
 }

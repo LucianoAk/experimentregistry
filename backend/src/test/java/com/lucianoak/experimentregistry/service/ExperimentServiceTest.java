@@ -1566,4 +1566,22 @@ public class ExperimentServiceTest {
           "Updating with non existing experiment should throw ExperimentNotFoundException");
     }
   }
+
+  @Nested
+  class UpdateParametersTests {
+    // TODO:
+    // givenProvidedName_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedName
+    // givenProvidedMeasurement_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedMeasurement
+    // givenProvidedUnit_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedUnit
+    // givenProvidedDescription_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedDescription
+    // givenAllFields_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithAllFieldsUpdated
+    // givenNullFields_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedFields
+    // givenBlankName_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName
+    // givenWhitespaceName_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName
+    // givenBlankUnit_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedUnit
+    // givenBlankDescription_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedDescription
+    // givenMultipleParameters_whenUpdating_thenReturnsUpdateExperimentParametersResponseDTOWithAllParametersUpdated
+    // givenParameterNotAssociatedWithExperiment_whenUpdating_thenThrowsParameterNotExistsInExperimentException
+    // givenUnavailableExperiment_whenUpdating_thenThrowsExperimentNotFoundException
+  }
 }

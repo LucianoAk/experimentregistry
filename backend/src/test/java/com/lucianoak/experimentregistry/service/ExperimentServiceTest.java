@@ -1570,7 +1570,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateParametersTests {
     // TODO:
-    // givenProvidedMeasurement_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedMeasurement
     // givenProvidedUnit_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedUnit
     // givenProvidedDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedDescription
     // givenAllFields_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllFieldsUpdated
@@ -1649,6 +1648,28 @@ public class ExperimentServiceTest {
           dto.name(),
           result.getFirst().name(),
           "Updating with a provided name should return dto with updated name");
+    }
+
+    @Test
+    void
+        givenProvidedMeasurement_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedMeasurement() {
+      BigDecimal newMeasurement = new BigDecimal("30.5");
+
+      UpdateExperimentParametersRequestDTO dto =
+          new UpdateExperimentParametersRequestDTO(
+              parameter.getId(), null, newMeasurement, null, null);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      List<UpdateExperimentParametersResponseDTO> result =
+          experimentService.updateParameters(experiment.getId(), List.of(dto));
+
+      Assertions.assertEquals(
+          newMeasurement,
+          result.getFirst().measurement(),
+          "Updating with a provided measurement should return dto with updated measurement");
     }
   }
 }

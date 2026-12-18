@@ -1570,7 +1570,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateParametersTests {
     // TODO:
-    // givenProvidedName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedName
     // givenProvidedMeasurement_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedMeasurement
     // givenProvidedUnit_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedUnit
     // givenProvidedDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedDescription
@@ -1583,5 +1582,73 @@ public class ExperimentServiceTest {
     // givenMultipleParameters_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllParametersUpdated
     // givenParameterNotAssociatedWithExperiment_whenUpdatingParameters_thenThrowsParameterNotExistsInExperimentException
     // givenUnavailableExperiment_whenUpdatingParameters_thenThrowsExperimentNotFoundException
+
+    private Experiment experiment;
+    private Parameter parameter;
+
+    @BeforeEach
+    void setup() {
+      UUID workflowId = UUID.randomUUID();
+      UUID statusId = UUID.randomUUID();
+      UUID researcherId = UUID.randomUUID();
+      UUID experimentId = UUID.randomUUID();
+      UUID parameterId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow workflow = Workflow.builder().version(0).build();
+      workflow.setId(workflowId);
+      workflow.setCreatedAt(createdAt);
+
+      ExperimentStatus experimentStatus = ExperimentStatus.builder().name("Draft").build();
+      experimentStatus.setId(statusId);
+      experimentStatus.setCreatedAt(createdAt);
+      workflow.addStatus(experimentStatus);
+
+      Researcher researcher =
+          Researcher.builder().name("Researcher").email("researcher@email.com").build();
+      researcher.setId(researcherId);
+      researcher.setCreatedAt(createdAt);
+
+      experiment =
+          Experiment.builder()
+              .title("Experiment 1")
+              .startDate(LocalDate.now())
+              .workflow(workflow)
+              .status(experimentStatus)
+              .researcher(researcher)
+              .build();
+      experiment.setId(experimentId);
+
+      parameter =
+          Parameter.builder()
+              .name("Temperature")
+              .measurement(new BigDecimal("25.5"))
+              .unit("Celsius")
+              .description("Original description")
+              .build();
+      parameter.setId(parameterId);
+
+      experiment.addParameter(parameter);
+    }
+
+    @Test
+    void
+        givenProvidedName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedName() {
+      UpdateExperimentParametersRequestDTO dto =
+          new UpdateExperimentParametersRequestDTO(parameter.getId(), "New name", null, null, null);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      List<UpdateExperimentParametersResponseDTO> result =
+          experimentService.updateParameters(experiment.getId(), List.of(dto));
+
+      Assertions.assertEquals(
+          dto.name(),
+          result.getFirst().name(),
+          "Updating with a provided name should return dto with updated name");
+    }
   }
 }

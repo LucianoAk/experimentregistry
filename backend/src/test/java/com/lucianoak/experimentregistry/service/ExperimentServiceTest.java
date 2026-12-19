@@ -1572,9 +1572,11 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateParametersTests {
     // TODO:
-    // givenNullFields_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedFields
+    // givenNullName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName()
+    // givenNullMeasurement_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedMeasurement()
+    // givenNullUnit_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedUnit()
+    // givenNullDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedDescription()
     // givenBlankName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName
-    // givenWhitespaceName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName
     // givenBlankUnit_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedUnit
     // givenBlankDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedDescription
     // givenMultipleParameters_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllParametersUpdated

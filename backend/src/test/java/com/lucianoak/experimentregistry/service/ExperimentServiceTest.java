@@ -1572,7 +1572,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateParametersTests {
     // TODO:
-    // givenAllFields_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllFieldsUpdated
     // givenNullFields_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedFields
     // givenBlankName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName
     // givenWhitespaceName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName
@@ -1709,6 +1708,49 @@ public class ExperimentServiceTest {
           dto.description(),
           result.getFirst().description(),
           "Updating with a provided description should return dto with updated description");
+    }
+
+    @Test
+    void
+        givenAllFields_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllFieldsUpdated() {
+      UpdateExperimentParametersRequestDTO dto =
+          new UpdateExperimentParametersRequestDTO(
+              parameter.getId(), "New name", new BigDecimal("30.5"), "Kelvin", "New description");
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      List<UpdateExperimentParametersResponseDTO> result =
+          experimentService.updateParameters(experiment.getId(), List.of(dto));
+
+      Assertions.assertAll(
+          "Update experiment parameters response",
+          () ->
+              Assertions.assertEquals(
+                  dto.id(),
+                  result.getFirst().id(),
+                  "Updating with all fields provided should return dto with the parameter id"),
+          () ->
+              Assertions.assertEquals(
+                  dto.name(),
+                  result.getFirst().name(),
+                  "Updating with all fields provided should return dto with updated name"),
+          () ->
+              Assertions.assertEquals(
+                  dto.measurement(),
+                  result.getFirst().measurement(),
+                  "Updating with all fields provided should return dto with updated measurement"),
+          () ->
+              Assertions.assertEquals(
+                  dto.unit(),
+                  result.getFirst().unit(),
+                  "Updating with all fields provided should return dto with updated unit"),
+          () ->
+              Assertions.assertEquals(
+                  dto.description(),
+                  result.getFirst().description(),
+                  "Updating with all fields provided should return dto with updated description"));
     }
   }
 }

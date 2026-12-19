@@ -9,8 +9,10 @@ import com.lucianoak.experimentregistry.dto.experiment.response.TitleAvailabilit
 import com.lucianoak.experimentregistry.dto.experiment.response.UpdateExperimentResponseDTO;
 import com.lucianoak.experimentregistry.dto.experimentstatus.response.FindExperimentStatusResponseDTO;
 import com.lucianoak.experimentregistry.dto.parameter.request.CreateParameterRequestDTO;
+import com.lucianoak.experimentregistry.dto.parameter.request.UpdateExperimentParametersRequestDTO;
 import com.lucianoak.experimentregistry.dto.parameter.response.CreateParameterResponseDTO;
 import com.lucianoak.experimentregistry.dto.parameter.response.FindParameterResponseDTO;
+import com.lucianoak.experimentregistry.dto.parameter.response.UpdateExperimentParametersResponseDTO;
 import com.lucianoak.experimentregistry.dto.researcher.response.FindResearcherResponseDTO;
 import com.lucianoak.experimentregistry.dto.workflow.response.FindWorkflowResponseDTO;
 import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleException;
@@ -1570,7 +1572,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateParametersTests {
     // TODO:
-    // givenProvidedUnit_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedUnit
     // givenProvidedDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedDescription
     // givenAllFields_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllFieldsUpdated
     // givenNullFields_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedFields
@@ -1670,6 +1671,25 @@ public class ExperimentServiceTest {
           newMeasurement,
           result.getFirst().measurement(),
           "Updating with a provided measurement should return dto with updated measurement");
+    }
+
+    @Test
+    void
+        givenProvidedUnit_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUpdatedUnit() {
+      UpdateExperimentParametersRequestDTO dto =
+          new UpdateExperimentParametersRequestDTO(parameter.getId(), null, null, "Kelvin", null);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      List<UpdateExperimentParametersResponseDTO> result =
+          experimentService.updateParameters(experiment.getId(), List.of(dto));
+
+      Assertions.assertEquals(
+          dto.unit(),
+          result.getFirst().unit(),
+          "Updating with a provided unit should return dto with updated unit");
     }
   }
 }

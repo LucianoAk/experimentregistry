@@ -323,6 +323,7 @@ public class ExperimentService {
         .toList();
   }
 
+  @Transactional
   public List<CreateParameterResponseDTO> addParameter(
       UUID experimentId, CreateParameterRequestDTO dto) {
     Experiment experiment =

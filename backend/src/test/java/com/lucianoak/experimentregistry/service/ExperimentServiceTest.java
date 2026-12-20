@@ -1572,7 +1572,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateParametersTests {
     // TODO:
-    // givenMultipleParameters_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllParametersUpdated
     // givenParameterNotAssociatedWithExperiment_whenUpdatingParameters_thenThrowsParameterNotExistsInExperimentException
     // givenUnavailableExperiment_whenUpdatingParameters_thenThrowsExperimentNotFoundException
 
@@ -1897,6 +1896,58 @@ public class ExperimentServiceTest {
           originalDescription,
           result.getFirst().description(),
           "Updating with a blank description should return dto with unchanged description");
+    }
+
+    @Test
+    void
+        givenMultipleParameters_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithAllParametersUpdated() {
+      Parameter secondParameter =
+          Parameter.builder()
+              .name("Pressure")
+              .measurement(new BigDecimal("10.5"))
+              .unit("Bar")
+              .description("Original pressure description")
+              .build();
+      secondParameter.setId(UUID.randomUUID());
+
+      experiment.addParameter(secondParameter);
+
+      UpdateExperimentParametersRequestDTO firstDto =
+          new UpdateExperimentParametersRequestDTO(
+              parameter.getId(), "New temperature", new BigDecimal("35.5"), "Celsius", "New temp");
+
+      UpdateExperimentParametersRequestDTO secondDto =
+          new UpdateExperimentParametersRequestDTO(
+              secondParameter.getId(),
+              "New pressure",
+              new BigDecimal("15.5"),
+              "PSI",
+              "New pressure");
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      List<UpdateExperimentParametersResponseDTO> result =
+          experimentService.updateParameters(experiment.getId(), List.of(firstDto, secondDto));
+
+      Assertions.assertAll(
+          "Updated parameters",
+          () ->
+              Assertions.assertEquals(
+                  2,
+                  result.size(),
+                  "Updating multiple parameters should return all experiment parameters"),
+          () ->
+              Assertions.assertEquals(
+                  firstDto.name(),
+                  result.get(0).name(),
+                  "Updating multiple parameters should return the first updated parameter"),
+          () ->
+              Assertions.assertEquals(
+                  secondDto.name(),
+                  result.get(1).name(),
+                  "Updating multiple parameters should return the second updated parameter"));
     }
   }
 }

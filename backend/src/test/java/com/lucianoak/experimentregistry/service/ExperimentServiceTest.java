@@ -1572,7 +1572,6 @@ public class ExperimentServiceTest {
   @Nested
   class UpdateParametersTests {
     // TODO:
-    // givenNullDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedDescription()
     // givenBlankName_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedName
     // givenBlankUnit_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedUnit
     // givenBlankDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedDescription
@@ -1816,6 +1815,28 @@ public class ExperimentServiceTest {
           originalUnit,
           result.getFirst().unit(),
           "Updating with a null unit should return dto with unchanged unit");
+    }
+
+    @Test
+    void
+        givenNullDescription_whenUpdatingParameters_thenReturnsUpdateExperimentParametersResponseDTOWithUnchangedDescription() {
+      UpdateExperimentParametersRequestDTO dto =
+          new UpdateExperimentParametersRequestDTO(
+              parameter.getId(), "New name", new BigDecimal("30.5"), "Kelvin", null);
+
+      String originalDescription = parameter.getDescription();
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
+
+      List<UpdateExperimentParametersResponseDTO> result =
+          experimentService.updateParameters(experiment.getId(), List.of(dto));
+
+      Assertions.assertEquals(
+          originalDescription,
+          result.getFirst().description(),
+          "Updating with a null description should return dto with unchanged description");
     }
   }
 }

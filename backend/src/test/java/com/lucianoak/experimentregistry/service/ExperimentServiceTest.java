@@ -1571,9 +1571,6 @@ public class ExperimentServiceTest {
 
   @Nested
   class UpdateParametersTests {
-    // TODO:
-    // givenUnavailableExperiment_whenUpdatingParameters_thenThrowsExperimentNotFoundException
-
     private Experiment experiment;
     private Parameter parameter;
 
@@ -1965,6 +1962,22 @@ public class ExperimentServiceTest {
           () -> experimentService.updateParameters(experiment.getId(), List.of(dto)),
           "Updating with a parameter not associated with the experiment should throw"
               + " ParameterNotExistsInExperimentException");
+    }
+
+    @Test
+    void givenUnavailableExperiment_whenUpdatingParameters_thenThrowsExperimentNotFoundException() {
+      UUID experimentId = UUID.randomUUID();
+
+      UpdateExperimentParametersRequestDTO dto =
+          new UpdateExperimentParametersRequestDTO(UUID.randomUUID(), "New name", null, null, null);
+
+      Mockito.when(experimentRepository.findById(experimentId)).thenReturn(Optional.empty());
+
+      Assertions.assertThrows(
+          ExperimentNotFoundException.class,
+          () -> experimentService.updateParameters(experimentId, List.of(dto)),
+          "Updating parameters with an unavailable experiment should throw"
+              + " ExperimentNotFoundException");
     }
   }
 }

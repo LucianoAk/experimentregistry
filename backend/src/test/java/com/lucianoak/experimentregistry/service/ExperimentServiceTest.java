@@ -1980,4 +1980,13 @@ public class ExperimentServiceTest {
               + " ExperimentNotFoundException");
     }
   }
+
+  @Nested
+  class AddParameterTests {
+    // TODO:
+    // givenExistingExperiment_whenAddingParameter_thenReturnsCreateParameterResponseDTO
+    // givenNonExistingExperiment_whenAddingParameter_thenThrowsExperimentNotFoundException
+    // givenAlreadyExistingParameterName_whenAddingParameter_thenThrowsParameterNameAlreadyExistsInExperimentException
+    // givenExperimentWithExistingParameters_whenAddingParameter_thenReturnsAllParameters
+  }
 }

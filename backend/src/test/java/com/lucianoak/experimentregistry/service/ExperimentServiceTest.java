@@ -19,6 +19,7 @@ import com.lucianoak.experimentregistry.exception.DuplicateExperimentTitleExcept
 import com.lucianoak.experimentregistry.exception.ExperimentNotFoundException;
 import com.lucianoak.experimentregistry.exception.NoStatusAssociatedWithWorkflowException;
 import com.lucianoak.experimentregistry.exception.ParameterNameAlreadyExistsInExperimentException;
+import com.lucianoak.experimentregistry.exception.ParameterNotExistsInExperimentException;
 import com.lucianoak.experimentregistry.exception.ResearcherNotFoundException;
 import com.lucianoak.experimentregistry.exception.WorkflowNotFoundException;
 import com.lucianoak.experimentregistry.model.Experiment;
@@ -1984,9 +1985,94 @@ public class ExperimentServiceTest {
   @Nested
   class AddParameterTests {
     // TODO:
-    // givenExistingExperimentAndValidParameter_whenAddingParameter_thenReturnsListOfCreateParameterResponseDTOWithNewParameter
     // givenExperimentWithExistingParameters_whenAddingParameter_thenReturnsAllParameters
     // givenNonExistingExperiment_whenAddingParameter_thenThrowsExperimentNotFoundException
     // givenAlreadyExistingParameterName_whenAddingParameter_thenThrowsParameterNameAlreadyExistsInExperimentException
+
+    private Experiment experiment;
+
+    @BeforeEach
+    void setup() {
+      UUID workflowId = UUID.randomUUID();
+      UUID statusId = UUID.randomUUID();
+      UUID researcherId = UUID.randomUUID();
+      UUID experimentId = UUID.randomUUID();
+
+      Instant createdAt = Instant.now();
+
+      Workflow workflow = Workflow.builder().version(0).build();
+      workflow.setId(workflowId);
+      workflow.setCreatedAt(createdAt);
+
+      ExperimentStatus experimentStatus = ExperimentStatus.builder().name("Draft").build();
+      experimentStatus.setId(statusId);
+      experimentStatus.setCreatedAt(createdAt);
+      workflow.addStatus(experimentStatus);
+
+      Researcher researcher =
+          Researcher.builder().name("Researcher").email("researcher@email.com").build();
+      researcher.setId(researcherId);
+      researcher.setCreatedAt(createdAt);
+
+      experiment =
+          Experiment.builder()
+              .title("Experiment 1")
+              .startDate(LocalDate.now())
+              .workflow(workflow)
+              .status(experimentStatus)
+              .researcher(researcher)
+              .build();
+      experiment.setId(experimentId);
+    }
+
+    @Test
+    void
+        givenExistingExperimentAndValidParameter_whenAddingParameter_thenReturnsListOfCreateParameterResponseDTOWithNewParameter() {
+      CreateParameterRequestDTO dto =
+          new CreateParameterRequestDTO("New Parameter", BigDecimal.valueOf(10), "m", null);
+
+      Mockito.when(experimentRepository.findById(experiment.getId()))
+          .thenReturn(Optional.of(experiment));
+
+      List<CreateParameterResponseDTO> result =
+          experimentService.addParameter(experiment.getId(), dto);
+
+      Assertions.assertAll(
+          "Created parameter response",
+          () ->
+              Assertions.assertNotNull(
+                  result.getFirst().id(),
+                  "Adding parameter with existing experiment and valid parameter should return a"
+                      + " non-null ID"),
+          () ->
+              Assertions.assertEquals(
+                  dto.name(),
+                  result.getFirst().name(),
+                  "Adding parameter with existing experiment and valid parameter should return the"
+                      + " correct name"),
+          () ->
+              Assertions.assertEquals(
+                  dto.measurement(),
+                  result.getFirst().measurement(),
+                  "Adding parameter with existing experiment and valid parameter should return the"
+                      + " correct measurement"),
+          () ->
+              Assertions.assertEquals(
+                  dto.unit(),
+                  result.getFirst().unit(),
+                  "Adding parameter with existing experiment and valid parameter should return the"
+                      + " correct unit"),
+          () ->
+              Assertions.assertEquals(
+                  dto.description(),
+                  result.getFirst().description(),
+                  "Adding parameter with existing experiment and valid parameter should return the"
+                      + " correct description"),
+          () ->
+              Assertions.assertNotNull(
+                  result.getFirst().createdAt(),
+                  "Adding parameter with existing experiment and valid parameter should return a"
+                      + " non-null creation timestamp"));
+    }
   }
 }

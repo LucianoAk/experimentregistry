@@ -1984,9 +1984,9 @@ public class ExperimentServiceTest {
   @Nested
   class AddParameterTests {
     // TODO:
-    // givenExistingExperiment_whenAddingParameter_thenReturnsCreateParameterResponseDTO
+    // givenExistingExperimentAndValidParameter_whenAddingParameter_thenReturnsCreateParameterResponseDTO
+    // givenExperimentWithExistingParameters_whenAddingParameter_thenReturnsAllParameters
     // givenNonExistingExperiment_whenAddingParameter_thenThrowsExperimentNotFoundException
     // givenAlreadyExistingParameterName_whenAddingParameter_thenThrowsParameterNameAlreadyExistsInExperimentException
-    // givenExperimentWithExistingParameters_whenAddingParameter_thenReturnsAllParameters
   }
 }

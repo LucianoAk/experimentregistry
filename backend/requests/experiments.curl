@@ -83,7 +83,7 @@ curl -iX POST $baseUrl/$addParameterExperimentUUID/parameters
 -d
 {
   "name": "new Parameter",
-  "measurament": 3.14,
+  "measurement": 3.14,
   "unit": " pies",
   "description": "Pies of the experiment"
 }

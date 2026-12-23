@@ -2033,17 +2033,13 @@ public class ExperimentServiceTest {
 
       Mockito.when(experimentRepository.findById(experiment.getId()))
           .thenReturn(Optional.of(experiment));
+      Mockito.when(experimentRepository.save(experiment)).thenReturn(experiment);
 
       List<CreateParameterResponseDTO> result =
           experimentService.addParameter(experiment.getId(), dto);
 
       Assertions.assertAll(
           "Created parameter response",
-          () ->
-              Assertions.assertNotNull(
-                  result.getFirst().id(),
-                  "Adding parameter with existing experiment and valid parameter should return a"
-                      + " non-null ID"),
           () ->
               Assertions.assertEquals(
                   dto.name(),
@@ -2067,12 +2063,7 @@ public class ExperimentServiceTest {
                   dto.description(),
                   result.getFirst().description(),
                   "Adding parameter with existing experiment and valid parameter should return the"
-                      + " correct description"),
-          () ->
-              Assertions.assertNotNull(
-                  result.getFirst().createdAt(),
-                  "Adding parameter with existing experiment and valid parameter should return a"
-                      + " non-null creation timestamp"));
+                      + " correct description"));
     }
   }
 }

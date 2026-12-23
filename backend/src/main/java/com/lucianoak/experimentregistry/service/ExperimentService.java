@@ -339,9 +339,9 @@ public class ExperimentService {
             .description(dto.description())
             .build());
 
-    experimentRepository.save(experiment);
+    Experiment savedExperiment = experimentRepository.save(experiment);
 
-    return experiment.getParameters().stream()
+    return savedExperiment.getParameters().stream()
         .map(p ->
             new CreateParameterResponseDTO(
                 p.getId(),
